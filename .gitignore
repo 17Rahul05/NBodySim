@@ -1,0 +1,15 @@
+# Build directories
+build/
+bin/
+out/
+.cmake/
+
+# IDE and OS files
+.vscode/
+.vs/
+*.swp
+*~
+.DS_Store
+
+# Project specific
+TODO.md

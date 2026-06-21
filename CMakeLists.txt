@@ -30,6 +30,8 @@ set(SOURCES
     src/main.cpp
     src/glad.c
     src/kernel.cu
+    src/Shader.cpp
+    src/Camera.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
