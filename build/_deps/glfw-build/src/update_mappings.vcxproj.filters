@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\NBodySim\build\CMakeFiles\201b05be370e256d40a95eb7908e0c93\update_mappings.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glfw-src\src\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="D:\NBodySim\build\_deps\glfw-src\src\mappings.h.in">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="D:\NBodySim\build\_deps\glfw-src\CMake\GenerateMappings.cmake" />
+    <None Include="D:\NBodySim\build\_deps\glfw-build\src\CMakeFiles\update_mappings" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{FA7E339F-4C26-3DB1-8E5E-0CDC72FB00FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{4216A28B-0C5F-3356-9EFF-387E756296E8}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,116 @@
+#include "kernel.cuh"
+#include <iostream>
+
+#define BLOCK_SIZE 256
+
+// Global Variables for CUDA Context
+cudaGraphicsResource_t vbo_resource; // Bridge to OpenGL VBO
+float4* d_velocities;                // Pure CUDA device array for velocities
+
+// CORE Physics Kernel
+__global__ void nBodyGravity(float4* positions, float4* velocities, float dt, int numParticles) {
+
+    __shared__ float4 sharedPos[BLOCK_SIZE];
+
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+
+    float4 myPos = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+    if (tid < numParticles) myPos = positions[tid];
+    
+    float3 acceleration = make_float3(0.0f, 0.0f, 0.0f);
+    float softening = 2.0f;     // softening factor prevents forces from exploding to infinity if particles collide
+    float G =         0.5f;     // Gravity constant for simulation
+
+    int numTiles = (numParticles + BLOCK_SIZE - 1) / BLOCK_SIZE;
+
+    // Check interaction with every other particle in the universe
+    for (int tile = 0; tile < numTiles; ++tile) {
+        int tileIndex = tile * BLOCK_SIZE + threadIdx.x;
+        if (tileIndex < numParticles) {
+            sharedPos[threadIdx.x] = positions[tileIndex];
+        } else {
+            sharedPos[threadIdx.x] = make_float4(0.0f, 0.0f, 0.0f, 0.0f); // Padding -> 0 mass = 0 gravity
+        }
+
+        // Wait for threads to finish loading the cache
+        __syncthreads();
+
+        if (tid < numParticles) {
+            #pragma unroll 32 // highly optimize this loop
+            for (int j = 0; j < BLOCK_SIZE; ++j) {
+                float4 otherPos = sharedPos[j];
+                float3 dir      = make_float3(otherPos.x - myPos.x, otherPos.y - myPos.y, otherPos.z - myPos.z);
+                float  distSq   = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z + softening;
+                float  invDist  = rsqrtf(distSq);
+                float  invDist3 = invDist * invDist * invDist;
+                float  accelMag = G * otherPos.w * invDist3;
+    
+                acceleration.x += accelMag * dir.x;
+                acceleration.y += accelMag * dir.y;
+                acceleration.z += accelMag * dir.z;
+            }
+        }
+
+        // Wait for threads to finish math before wiping cache for next tile
+        __syncthreads();
+    }
+
+    if (tid < numParticles) {
+        float4 myVel = velocities[tid];
+        myVel.x += acceleration.x * dt;
+        myVel.y += acceleration.y * dt;
+        myVel.z += acceleration.z * dt;
+        velocities[tid] = myVel;
+    }
+}
+
+// Integration Kernel
+__global__ void integrate(float4* positions, float4* velocities, float dt, int numParticles) {
+    int particle = blockIdx.x * blockDim.x + threadIdx.x;
+    if (particle > numParticles) return;
+
+    float4 myPos = positions[particle];
+    float4 myVel = velocities[particle];
+
+    myPos.x += myVel.x * dt;
+    myPos.y += myVel.y * dt;
+    myPos.z += myVel.z * dt;
+    positions[particle] = myPos;
+}
+
+// Register OpenGL VBO with CUDA
+void initCuda(unsigned int VBO, float* initialVelocities) {
+    cudaError_t err = cudaGraphicsGLRegisterBuffer(&vbo_resource, VBO, cudaGraphicsMapFlagsNone);
+    if (err != cudaSuccess) {
+        std::cerr << "CUDA failed to register VBO: " << cudaGetErrorString(err) << std::endl;
+        return;
+    }
+    size_t size = NUM_PARTICLES * sizeof(float4);
+    cudaMalloc((void**)&d_velocities, size);
+    cudaMemcpy(d_velocities, initialVelocities, size, cudaMemcpyHostToDevice);
+    std::cout << "[CUDA] Interop and Memory initialized successfully." << std::endl;
+}
+
+// Bridge Function called every time step
+void runPhysicsStep(float dt) {
+    float4* d_positions;
+    size_t num_bytes;
+
+    // Lock VBO and get device pointer
+    cudaGraphicsMapResources(1, &vbo_resource, 0);
+    cudaGraphicsResourceGetMappedPointer((void**)&d_positions, &num_bytes, vbo_resource);
+
+    int threadsPerBlock = BLOCK_SIZE;
+    int blocksPerGrid   = (NUM_PARTICLES + threadsPerBlock - 1) / threadsPerBlock;
+
+    nBodyGravity<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, NUM_PARTICLES);
+    integrate<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, NUM_PARTICLES);
+
+    // Unlock VBO so OpenGL can draw it
+    cudaGraphicsUnmapResources(1, &vbo_resource, 0);
+}
+
+void cleanupCuda() {
+    cudaGraphicsUnregisterResource(vbo_resource);
+    cudaFree(d_velocities);
+}

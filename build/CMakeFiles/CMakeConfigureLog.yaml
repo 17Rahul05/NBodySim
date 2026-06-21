@@ -1,0 +1,694 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineSystem.cmake:211 (message)"
+      - "CMakeLists.txt:4 (project)"
+    message: |
+      The system is: Windows - 6.2.9200 - AMD64
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:4 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler:  
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      MSBuild version 17.11.2+c078802d4 for .NET Framework
+      Build started 21-06-2026 01:22:41.
+      
+      Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCXX\\CompilerIdCXX.vcxproj" on node 1 (default targets).
+      PrepareForBuild:
+        Creating directory "Debug\\".
+        Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+        Creating directory "Debug\\CompilerIdCXX.tlog\\".
+      InitializeBuildStatus:
+        Creating "Debug\\CompilerIdCXX.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+        Touching "Debug\\CompilerIdCXX.tlog\\unsuccessfulbuild".
+      ClCompile:
+        C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /nologo /W0 /WX- /diagnostics:column /Od /D _MBCS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"Debug\\\\" /Fd"Debug\\vc143.pdb" /external:W0 /Gd /TP /FC /errorReport:queue CMakeCXXCompilerId.cpp
+        CMakeCXXCompilerId.cpp
+      Link:
+        C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:".\\CompilerIdCXX.exe" /INCREMENTAL:NO /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /PDB:".\\CompilerIdCXX.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:".\\CompilerIdCXX.lib" /MACHINE:X64 Debug\\CMakeCXXCompilerId.obj
+        CompilerIdCXX.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCXX\\CompilerIdCXX.exe
+      PostBuildEvent:
+        for %%i in (cl.exe) do @echo CMAKE_CXX_COMPILER=%%~$PATH:i
+        :VCEnd
+        CMAKE_CXX_COMPILER=C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\Hostx64\\x64\\cl.exe
+      FinalizeBuildStatus:
+        Deleting file "Debug\\CompilerIdCXX.tlog\\unsuccessfulbuild".
+        Touching "Debug\\CompilerIdCXX.tlog\\CompilerIdCXX.lastbuildstate".
+      Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCXX\\CompilerIdCXX.vcxproj" (default targets).
+      
+      Build succeeded.
+          0 Warning(s)
+          0 Error(s)
+      
+      Time Elapsed 00:00:00.77
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CompilerIdCXX.exe"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CompilerIdCXX.vcxproj"
+      
+      The CXX compiler identification is MSVC, found in:
+        D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdCXX/CompilerIdCXX.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerId.cmake:53 (__determine_compiler_id_test)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCUDACompiler.cmake:307 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:4 (project)"
+    message: |
+      Compiling the CUDA compiler identification source file "CMakeCUDACompilerId.cu" succeeded.
+      Compiler:  
+      Build flags: 
+      Id flags: --keep;--keep-dir;tmp -v
+      
+      The output was:
+      0
+      MSBuild version 17.11.2+c078802d4 for .NET Framework
+      Build started 21-06-2026 01:22:42.
+      
+      Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA.vcxproj" on node 1 (default targets).
+      PrepareForBuild:
+        Creating directory "Debug\\".
+        Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+        Creating directory "Debug\\CompilerIdCUDA.tlog\\".
+      InitializeBuildStatus:
+        Creating "Debug\\CompilerIdCUDA.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+        Touching "Debug\\CompilerIdCUDA.tlog\\unsuccessfulbuild".
+      AddCudaCompileDeps:
+        C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\cl.exe /E /nologo /showIncludes /TP /D__CUDACC__ /D__CUDACC_VER_MAJOR__=13 /D__CUDACC_VER_MINOR__=3 /D_MBCS /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include" /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64" /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include" /I. /FIcuda_runtime.h /c D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu 
+      Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA.vcxproj" (1) is building "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA.vcxproj" (1:2) on node 1 (CudaBuildCore target(s)).
+      CudaBuildCore:
+        Compiling CUDA source file CMakeCUDACompilerId.cu...
+        Creating directory "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA\\x64\\Debug".
+        cmd.exe /C "C:\\Users\\rsara\\AppData\\Local\\Temp\\tmp05bd1b02829c43c3aa706a482ecedb42.cmd"
+        "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe" -gencode=arch=compute_75,code=\\"sm_75,compute_75\\" --use-local-env -ccbin "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64" -x cu   -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include" -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include"  -G   --keep-dir CompilerIdCUDA\\x64\\Debug  -maxrregcount=0     --machine 64 --compile -cudart hybrid -v -g  -D_MBCS -Xcompiler "/EHsc /W0 /nologo /Od /FS /Zi /RTC1 /MDd " -Xcompiler "/FdDebug\\vc143.pdb" -o D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA\\x64\\Debug\\CMakeCUDACompilerId.cu.obj "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu"
+        
+        D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA>"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe" -gencode=arch=compute_75,code=\\"sm_75,compute_75\\" --use-local-env -ccbin "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64" -x cu   -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include" -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include"  -G   --keep-dir CompilerIdCUDA\\x64\\Debug  -maxrregcount=0     --machine 64 --compile -cudart hybrid -v -g  -D_MBCS -Xcompiler "/EHsc /W0 /nologo /Od /FS /Zi /RTC1 /MDd " -Xcompiler "/FdDebug\\vc143.pdb" -o D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA\\x64\\Debug\\CMakeCUDACompilerId.cu.obj "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu" 
+        #$ _NVVM_BRANCH_=nvvm
+        #$ _SPACE_= 
+        #$ _CUDART_=cudart
+        #$ CUDA_ROOT=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3
+        #$ _HERE_=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin
+        #$ _THERE_=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin
+        #$ _TARGET_SIZE_=
+        #$ _TARGET_DIR_=
+        #$ _TARGET_SIZE_=64
+        #$ _WIN_PLATFORM_=x64
+        #$ TOP=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/..
+        #$ CICC_PATH=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../nvvm/bin
+        #$ NVVMIR_LIBRARY_DIR=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../nvvm/libdevice
+        #$ PATH=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../nvvm/bin;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../lib;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.22621.0\\x64;;C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.22621.0\\x86;;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\tools;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\ide;C:\\Program Files (x86)\\HTML Help Workshop;;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\Bin\\amd64;C:\\WINDOWS\\Microsoft.NET\\Framework64\\v4.0.30319\\;C:\\WINDOWS\\Microsoft.NET\\Framework\\v4.0.30319\\;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\Bin;C:\\WINDOWS\\Microsoft.NET\\Framework\\v4.0.30319\\;;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\VC\\VCPackages;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\TestWindow;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\bin\\Roslyn;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\Extensions\\Microsoft\\CodeCoverage.Console;C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.22621.0\\\\x64;C:\\Program Files (x86)\\Windows Kits\\10\\bin\\\\x64;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\\\MSBuild\\Current\\Bin\\amd64;C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin;C:\\Program Files\\Common Files\\Oracle\\Java\\javapath;C:\\Python313\\Scripts\\;C:\\Python313\\;C:\\Program Files\\Python312\\Scripts\\;C:\\Program Files\\Python312\\;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files\\dotnet\\;C:\\mingw64\\bin;C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\;C:\\Program Files (x86)\\Microsoft SQL Server\\150\\Tools\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\150\\Tools\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\150\\DTS\\Binn\\;C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\;C:\\Program Files\\NVIDIA Corporation\\NVIDIA app\\NvDLISR;C:\\PHPP;C:\\PHP;C:\\ProgramData\\ComposerSetup\\bin;C:\\Program Files\\Git\\cmd;c:\\Users\\rsara\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin;C:\\Program Files\\nodejs\\;C:\\ProgramData\\chocolatey\\bin;C:\\Program Files\\Docker\\Docker\\resources\\bin;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\Cloudflare\\Cloudflare WARP\\;C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2026.2.0\\;C:\\Users\\rsara\\AppData\\Local\\agy\\bin;C:\\Users\\rsara\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\rsara\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\rsara\\AppData\\Roaming\\Composer\\vendor\\bin;C:\\Users\\rsara\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\rsara\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin;C:\\Users\\rsara\\AppData\\Roaming\\npm;C:\\Users\\rsara\\AppData\\Roaming\\Python\\Python313\\Scripts;C:\\Users\\rsara\\AppData\\Local\\Programs\\Antigravity\\bin;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja;C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\VC\\Linux\\bin\\ConnectionManagerExe;
+        #$ INCLUDES="-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include/cccl"  
+        #$ SYSTEM_INCLUDES= 
+        #$ LIBRARIES=  "/LIBPATH:C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../lib/x64"
+        #$ CUDAFE_FLAGS=--sdk_dir "C:\\Program Files (x86)\\Windows Kits\\10"
+        #$ PTXAS_FLAGS=
+        CMakeCUDACompilerId.cu
+        #$ resource file C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-8.res: [-D__CUDA_ARCH_LIST__=750 -nologo -E -TP -EHsc -D__CUDACC__ -D__NVCC__ -D__CUDACC_DEBUG__  /EHsc /W0 /nologo /Od /FS /Zi /RTC1 /MDd /FdDebug\\vc143.pdb -I"C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include" -I"C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include/cccl"      -D "_MBCS" -D__CUDACC_VER_MAJOR__=13 -D__CUDACC_VER_MINOR__=3 -D__CUDACC_VER_BUILD__=33 -D__CUDA_API_VER_MAJOR__=13 -D__CUDA_API_VER_MINOR__=3 -D__NVCC_DIAG_PRAGMA_SUPPORT__=1 -D__CUDACC_DEVICE_ATOMIC_BUILTINS__=1 -FI "cuda_runtime.h" -Zi "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu" ]
+        #$ cl.exe @"C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-8.res" > "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-6_CMakeCUDACompilerId.cpp4.ii" 
+        CMakeCUDACompilerId.cu
+        #$ erase C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-8.res
+        #$ cudafe++ --ms_c++14 --static-host-stub --device-hidden-visibility --microsoft_version=1941 --msvc_target_version=1941 --compiler_bindir "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.41.34120/bin/HostX64/x64/../../../../../../.." --sdk_dir "C:/Program Files (x86)/Windows Kits/10/" --display_error_number --orig_src_file_name "D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdCUDA/CMakeCUDACompilerId.cu" --orig_src_path_name "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu" --allow_managed --debug_mode --sdk_dir "C:\\Program Files (x86)\\Windows Kits\\10" --m64 --parse_templates --gen_c_file_name "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.cpp" --stub_file_name "tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.stub.c" --gen_module_id_file --module_id_file_name "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-5_CMakeCUDACompilerId.module_id" --simt-only "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-6_CMakeCUDACompilerId.cpp4.ii" 
+        #$ resource file C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-10.res: [-D__CUDA_ARCH__=750 -D__CUDA_ARCH_LIST__=750 -nologo -E -TP  -DCUDA_DOUBLE_MATH_FUNCTIONS -EHsc -D__CUDACC__ -D__NVCC__ -D__CUDACC_DEBUG__  /EHsc /W0 /nologo /Od /FS /Zi /RTC1 /MDd /FdDebug\\vc143.pdb -I"C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include" -I"C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include/cccl"      -D "_MBCS" -D__CUDACC_VER_MAJOR__=13 -D__CUDACC_VER_MINOR__=3 -D__CUDACC_VER_BUILD__=33 -D__CUDA_API_VER_MAJOR__=13 -D__CUDA_API_VER_MINOR__=3 -D__NVCC_DIAG_PRAGMA_SUPPORT__=1 -D__CUDACC_DEVICE_ATOMIC_BUILTINS__=1 -FI "cuda_runtime.h" -Zi "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu" ]
+        #$ cl.exe @"C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-10.res" > "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-9_CMakeCUDACompilerId.cpp1.ii" 
+        CMakeCUDACompilerId.cu
+        #$ erase C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-10.res
+        #$ ""%CICC_PATH%\\cicc" --ms_c++14 --static-host-stub --device-hidden-visibility --microsoft_version=1941 --msvc_target_version=1941 --compiler_bindir "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.41.34120/bin/HostX64/x64/../../../../../../.." --sdk_dir "C:/Program Files (x86)/Windows Kits/10/" --display_error_number --orig_src_file_name "D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdCUDA/CMakeCUDACompilerId.cu" --orig_src_path_name "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CMakeCUDACompilerId.cu" --allow_managed --debug_mode --sdk_dir "C:\\Program Files (x86)\\Windows Kits\\10"  -arch compute_75 -m64 --no-version-ident -ftz=0 -prec_div=1 -prec_sqrt=1 -fmad=1 --include_file_name "tmpxft_000217b8_00000000-4_CMakeCUDACompilerId.fatbin.c"  -g -O0 -tused --module_id_file_name "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-5_CMakeCUDACompilerId.module_id" --gen_c_file_name "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.c" --stub_file_name "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.stub.c" --gen_device_file_name "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.gpu"  "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-9_CMakeCUDACompilerId.cpp1.ii" --simt-only -o "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.ptx""
+        #$ ptxas -arch=sm_75 -m64 -g --dont-merge-basicblocks --return-at-end "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.ptx"  -o "C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-11_CMakeCUDACompilerId.sm_75.cubin" 
+        #$ fatbinary -64 --ident="D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdCUDA/CMakeCUDACompilerId.cu" --cmdline="-g --dont-merge-basicblocks --return-at-end " --cicc-cmdline="-ftz=0 -prec_div=1 -prec_sqrt=1 -fmad=1 " -g "--image3=kind=elf,sm=75,file=C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-11_CMakeCUDACompilerId.sm_75.cubin" "--image3=kind=ptx,sm=75,file=C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.ptx" --embedded-fatbin="C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-4_CMakeCUDACompilerId.fatbin.c" 
+        #$ erase C:/Users/rsara/AppData/Local/Temp/tmpxft_000217b8_00000000-4_CMakeCUDACompilerId.fatbin
+        #$ resource file C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-12.res: [-D__CUDA_ARCH__=750 -D__CUDA_ARCH_LIST__=750 -nologo -c -TP  -DCUDA_DOUBLE_MATH_FUNCTIONS -EHsc /EHsc /W0 /nologo /Od /FS /Zi /RTC1 /MDd /FdDebug\\vc143.pdb -I"C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include" -I"C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3/include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include/cccl"     -Zi "C:\\Users\\rsara\\AppData\\Local\\Temp\\tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.cpp" ]
+        #$ cl.exe @"C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-12.res" -Fo"D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdCUDA/CompilerIdCUDA/x64/Debug/CMakeCUDACompilerId.cu.obj" 
+        tmpxft_000217b8_00000000-7_CMakeCUDACompilerId.cudafe1.cpp
+        #$ erase C:\\Users\\rsara\\AppData\\Local\\Temp/tmpxft_000217b8_00000000-12.res
+      Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA.vcxproj" (CudaBuildCore target(s)).
+      Link:
+        C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:".\\CompilerIdCUDA.exe" /INCREMENTAL:NO /NOLOGO /LIBPATH:"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\lib\\x64" cudart_static.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /PDB:".\\CompilerIdCUDA.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:".\\CompilerIdCUDA.lib" /MACHINE:X64 D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA\\x64\\Debug\\CMakeCUDACompilerId.cu.obj
+        CompilerIdCUDA.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA.exe
+      PostBuildEvent:
+        echo CMAKE_CUDA_COMPILER=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe
+        :VCEnd
+        CMAKE_CUDA_COMPILER=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe
+      FinalizeBuildStatus:
+        Deleting file "Debug\\CompilerIdCUDA.tlog\\unsuccessfulbuild".
+        Touching "Debug\\CompilerIdCUDA.tlog\\CompilerIdCUDA.lastbuildstate".
+      Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdCUDA\\CompilerIdCUDA.vcxproj" (default targets).
+      
+      Build succeeded.
+          0 Warning(s)
+          0 Error(s)
+      
+      Time Elapsed 00:00:03.13
+      
+      
+      Compilation of the CUDA compiler identification source "CMakeCUDACompilerId.cu" produced "CompilerIdCUDA.exe"
+      
+      Compilation of the CUDA compiler identification source "CMakeCUDACompilerId.cu" produced "CompilerIdCUDA.vcxproj"
+      
+      The CUDA compiler identification is NVIDIA, found in:
+        D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdCUDA/CompilerIdCUDA.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCUDACompiler.cmake:579 (message)"
+      - "CMakeLists.txt:4 (project)"
+    message: |
+      Parsed CUDA nvcc include information:
+        found 'INCLUDES=' string: ["-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include" "-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include/cccl"  ]
+      
+      
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerABI.cmake:57 (try_compile)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:4 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-4xeapa"
+      binary: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-4xeapa"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "75"
+      CMAKE_CXX_FLAGS: "/DWIN32 /D_WINDOWS /GR /EHsc"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-4xeapa'
+        
+        Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_43134.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.11.2+c078802d4 for .NET Framework
+        Build started 21-06-2026 01:22:45.
+        
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xeapa\\cmTC_43134.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_43134.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xeapa\\Debug\\".
+          Creating directory "cmTC_43134.dir\\Debug\\cmTC_43134.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_43134.dir\\Debug\\cmTC_43134.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_43134.dir\\Debug\\cmTC_43134.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR /Fo"cmTC_43134.dir\\Debug\\\\" /Fd"cmTC_43134.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCXXCompilerABI.cpp"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.41.34120 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR /Fo"cmTC_43134.dir\\Debug\\\\" /Fd"cmTC_43134.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TP /errorReport:queue "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCXXCompilerABI.cpp"
+          CMakeCXXCompilerABI.cpp
+        Link:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xeapa\\Debug\\cmTC_43134.exe" /INCREMENTAL /ILK:"cmTC_43134.dir\\Debug\\cmTC_43134.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-4xeapa/Debug/cmTC_43134.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-4xeapa/Debug/cmTC_43134.lib" /MACHINE:X64  /machine:x64 cmTC_43134.dir\\Debug\\CMakeCXXCompilerABI.obj
+          cmTC_43134.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xeapa\\Debug\\cmTC_43134.exe
+        FinalizeBuildStatus:
+          Deleting file "cmTC_43134.dir\\Debug\\cmTC_43134.tlog\\unsuccessfulbuild".
+          Touching "cmTC_43134.dir\\Debug\\cmTC_43134.tlog\\cmTC_43134.lastbuildstate".
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-4xeapa\\cmTC_43134.vcxproj" (default targets).
+        
+        Build succeeded.
+            0 Warning(s)
+            0 Error(s)
+        
+        Time Elapsed 00:00:00.68
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerABI.cmake:57 (try_compile)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeTestCUDACompiler.cmake:19 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:4 (project)"
+    checks:
+      - "Detecting CUDA compiler ABI info"
+    directories:
+      source: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931"
+      binary: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "75"
+      CMAKE_CUDA_FLAGS: "-D_WINDOWS -Xcompiler=\" /GR /EHsc\""
+      CMAKE_CUDA_FLAGS_DEBUG: "-Xcompiler=\" -Zi -Ob0 -Od /RTC1\""
+      CMAKE_CUDA_RUNTIME_LIBRARY: "Static"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_CUDA_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931'
+        
+        Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_16a56.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.11.2+c078802d4 for .NET Framework
+        Build started 21-06-2026 01:22:46.
+        
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_16a56.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\Debug\\".
+          Creating directory "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\unsuccessfulbuild".
+        AddCudaCompileDeps:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\cl.exe /E /nologo /showIncludes /TP /D__CUDACC__ /D__CUDACC_VER_MAJOR__=13 /D__CUDACC_VER_MINOR__=3 /D_WINDOWS /DCMAKE_INTDIR="Debug" /D_MBCS /DCMAKE_INTDIR="Debug" /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64" /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include" /I. /FIcuda_runtime.h /c C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu 
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (1) is building "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (1:2) on node 1 (CudaBuildCore target(s)).
+        CudaBuildCore:
+          Compiling CUDA source file C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu...
+          cmd.exe /C "C:\\Users\\rsara\\AppData\\Local\\Temp\\tmpbd0fca331e99454bae6cb842be8d30c2.cmd"
+          "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe"  --use-local-env -ccbin "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64" -x cu    -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include"     --keep-dir cmTC_16a56\\x64\\Debug  -maxrregcount=0     --machine 64 --compile -cudart static --generate-code=arch=compute_75,code=[compute_75,sm_75] -Xcompiler="/EHsc -Zi -Ob0 -v" -g  -D_WINDOWS -D"CMAKE_INTDIR=\\"Debug\\"" -D_MBCS -D"CMAKE_INTDIR=\\"Debug\\"" -Xcompiler "/EHsc /W1 /nologo /Od /FS /Zi /RTC1 /MDd /GR" -Xcompiler "/FdcmTC_16a56.dir\\Debug\\vc143.pdb" -o cmTC_16a56.dir\\Debug\\CMakeCUDACompilerABI.obj "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu"
+          
+          D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931>"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe"  --use-local-env -ccbin "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64" -x cu    -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include"     --keep-dir cmTC_16a56\\x64\\Debug  -maxrregcount=0     --machine 64 --compile -cudart static --generate-code=arch=compute_75,code=[compute_75,sm_75] -Xcompiler="/EHsc -Zi -Ob0 -v" -g  -D_WINDOWS -D"CMAKE_INTDIR=\\"Debug\\"" -D_MBCS -D"CMAKE_INTDIR=\\"Debug\\"" -Xcompiler "/EHsc /W1 /nologo /Od /FS /Zi /RTC1 /MDd /GR" -Xcompiler "/FdcmTC_16a56.dir\\Debug\\vc143.pdb" -o cmTC_16a56.dir\\Debug\\CMakeCUDACompilerABI.obj "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu" 
+        cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+          CMakeCUDACompilerABI.cu
+        cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+          CMakeCUDACompilerABI.cu
+          CMakeCUDACompilerABI.cu
+        cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+          tmpxft_000216b4_00000000-7_CMakeCUDACompilerABI.cudafe1.cpp
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (CudaBuildCore target(s)).
+        Link:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\Debug\\cmTC_16a56.exe" /INCREMENTAL /ILK:"cmTC_16a56.dir\\Debug\\cmTC_16a56.ilk" /NOLOGO /LIBPATH:"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\lib\\x64" cudadevrt.lib cudart_static.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931/Debug/cmTC_16a56.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931/Debug/cmTC_16a56.lib" /MACHINE:X64  /machine:x64 -v cmTC_16a56.dir\\Debug\\CMakeCUDACompilerABI.obj
+        LINK : warning LNK4044: unrecognized option '/v'; ignored [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+          cmTC_16a56.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\Debug\\cmTC_16a56.exe
+        FinalizeBuildStatus:
+          Deleting file "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\unsuccessfulbuild".
+          Touching "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\cmTC_16a56.lastbuildstate".
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (default targets).
+        
+        Build succeeded.
+        
+        "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (default target) (1) ->
+        "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (CudaBuildCore target) (1:2) ->
+        (CudaBuildCore target) -> 
+          cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+          cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+          cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+        
+        
+        "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : warning LNK4044: unrecognized option '/v'; ignored [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]
+        
+            4 Warning(s)
+            0 Error(s)
+        
+        Time Elapsed 00:00:03.13
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerABI.cmake:127 (message)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeTestCUDACompiler.cmake:19 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:4 (project)"
+    message: |
+      Parsed CUDA implicit include dir info: rv=start
+        warn: unable to parse implicit include dirs!
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerABI.cmake:152 (message)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeTestCUDACompiler.cmake:19 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:4 (project)"
+    message: |
+      Parsed CUDA implicit link information:
+        link line regex: [^( *|.*[/\\])(link\\.exe|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        ignore line: [Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931']
+        ignore line: []
+        ignore line: [Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_16a56.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n]
+        ignore line: [MSBuild version 17.11.2+c078802d4 for .NET Framework]
+        ignore line: [Build started 21-06-2026 01:22:46.]
+        ignore line: []
+        ignore line: [Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" on node 1 (default targets).]
+        ignore line: [PrepareForBuild:]
+        ignore line: [  Creating directory "cmTC_16a56.dir\\Debug\\".]
+        ignore line: [  Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.]
+        ignore line: [  Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\Debug\\".]
+        ignore line: [  Creating directory "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\".]
+        ignore line: [InitializeBuildStatus:]
+        ignore line: [  Creating "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.]
+        ignore line: [  Touching "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\unsuccessfulbuild".]
+        ignore line: [AddCudaCompileDeps:]
+        ignore line: [  C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\cl.exe /E /nologo /showIncludes /TP /D__CUDACC__ /D__CUDACC_VER_MAJOR__=13 /D__CUDACC_VER_MINOR__=3 /D_WINDOWS /DCMAKE_INTDIR="Debug" /D_MBCS /DCMAKE_INTDIR="Debug" /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64" /I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include" /I. /FIcuda_runtime.h /c C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu ]
+        ignore line: [Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (1) is building "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (1:2) on node 1 (CudaBuildCore target(s)).]
+        ignore line: [CudaBuildCore:]
+        ignore line: [  Compiling CUDA source file C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu...]
+        ignore line: [  cmd.exe /C "C:\\Users\\rsara\\AppData\\Local\\Temp\\tmpbd0fca331e99454bae6cb842be8d30c2.cmd"]
+        ignore line: [  "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe"  --use-local-env -ccbin "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64" -x cu    -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include"     --keep-dir cmTC_16a56\\x64\\Debug  -maxrregcount=0     --machine 64 --compile -cudart static --generate-code=arch=compute_75 code=[compute_75 sm_75] -Xcompiler="/EHsc -Zi -Ob0 -v" -g  -D_WINDOWS -D"CMAKE_INTDIR=\\"Debug\\"" -D_MBCS -D"CMAKE_INTDIR=\\"Debug\\"" -Xcompiler "/EHsc /W1 /nologo /Od /FS /Zi /RTC1 /MDd /GR" -Xcompiler "/FdcmTC_16a56.dir\\Debug\\vc143.pdb" -o cmTC_16a56.dir\\Debug\\CMakeCUDACompilerABI.obj "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu"]
+        ignore line: [  ]
+        ignore line: [  D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931>"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe"  --use-local-env -ccbin "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64" -x cu    -I"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\include"     --keep-dir cmTC_16a56\\x64\\Debug  -maxrregcount=0     --machine 64 --compile -cudart static --generate-code=arch=compute_75 code=[compute_75 sm_75] -Xcompiler="/EHsc -Zi -Ob0 -v" -g  -D_WINDOWS -D"CMAKE_INTDIR=\\"Debug\\"" -D_MBCS -D"CMAKE_INTDIR=\\"Debug\\"" -Xcompiler "/EHsc /W1 /nologo /Od /FS /Zi /RTC1 /MDd /GR" -Xcompiler "/FdcmTC_16a56.dir\\Debug\\vc143.pdb" -o cmTC_16a56.dir\\Debug\\CMakeCUDACompilerABI.obj "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCUDACompilerABI.cu" ]
+        ignore line: [cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: [  CMakeCUDACompilerABI.cu]
+        ignore line: [cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: [  CMakeCUDACompilerABI.cu]
+        ignore line: [  CMakeCUDACompilerABI.cu]
+        ignore line: [cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: [  tmpxft_000216b4_00000000-7_CMakeCUDACompilerABI.cudafe1.cpp]
+        ignore line: [Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (CudaBuildCore target(s)).]
+        ignore line: [Link:]
+        ignore line: [  C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\Debug\\cmTC_16a56.exe" /INCREMENTAL /ILK:"cmTC_16a56.dir\\Debug\\cmTC_16a56.ilk" /NOLOGO /LIBPATH:"C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\lib\\x64" cudadevrt.lib cudart_static.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931/Debug/cmTC_16a56.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xio931/Debug/cmTC_16a56.lib" /MACHINE:X64  /machine:x64 -v cmTC_16a56.dir\\Debug\\CMakeCUDACompilerABI.obj]
+        ignore line: [LINK : warning LNK4044: unrecognized option '/v']
+        ignore line: [ ignored [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: [  cmTC_16a56.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\Debug\\cmTC_16a56.exe]
+        ignore line: [FinalizeBuildStatus:]
+        ignore line: [  Deleting file "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\unsuccessfulbuild".]
+        ignore line: [  Touching "cmTC_16a56.dir\\Debug\\cmTC_16a56.tlog\\cmTC_16a56.lastbuildstate".]
+        ignore line: [Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (default targets).]
+        ignore line: []
+        ignore line: [Build succeeded.]
+        ignore line: []
+        ignore line: ["D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (default target) (1) ->]
+        ignore line: ["D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (CudaBuildCore target) (1:2) ->]
+        ignore line: [(CudaBuildCore target) -> ]
+        ignore line: [  cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: [  cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: [  cl : Command line warning D9002: ignoring unknown option '-v' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: []
+        ignore line: []
+        ignore line: ["D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj" (default target) (1) ->]
+        ignore line: [(Link target) -> ]
+        ignore line: [  LINK : warning LNK4044: unrecognized option '/v']
+        ignore line: [ ignored [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xio931\\cmTC_16a56.vcxproj]]
+        ignore line: []
+        ignore line: [    4 Warning(s)]
+        ignore line: [    0 Error(s)]
+        ignore line: []
+        ignore line: [Time Elapsed 00:00:03.13]
+        ignore line: []
+        ignore line: []
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "build/_deps/glfw-src/CMakeLists.txt:3 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler:  
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      MSBuild version 17.11.2+c078802d4 for .NET Framework
+      Build started 21-06-2026 01:22:56.
+      
+      Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdC\\CompilerIdC.vcxproj" on node 1 (default targets).
+      PrepareForBuild:
+        Creating directory "Debug\\".
+        Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+        Creating directory "Debug\\CompilerIdC.tlog\\".
+      InitializeBuildStatus:
+        Creating "Debug\\CompilerIdC.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+        Touching "Debug\\CompilerIdC.tlog\\unsuccessfulbuild".
+      ClCompile:
+        C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /nologo /W0 /WX- /diagnostics:column /Od /D _MBCS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"Debug\\\\" /Fd"Debug\\vc143.pdb" /external:W0 /Gd /TC /FC /errorReport:queue CMakeCCompilerId.c
+        CMakeCCompilerId.c
+      Link:
+        C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:".\\CompilerIdC.exe" /INCREMENTAL:NO /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /PDB:".\\CompilerIdC.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:".\\CompilerIdC.lib" /MACHINE:X64 Debug\\CMakeCCompilerId.obj
+        CompilerIdC.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdC\\CompilerIdC.exe
+      PostBuildEvent:
+        for %%i in (cl.exe) do @echo CMAKE_C_COMPILER=%%~$PATH:i
+        :VCEnd
+        CMAKE_C_COMPILER=C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\Hostx64\\x64\\cl.exe
+      FinalizeBuildStatus:
+        Deleting file "Debug\\CompilerIdC.tlog\\unsuccessfulbuild".
+        Touching "Debug\\CompilerIdC.tlog\\CompilerIdC.lastbuildstate".
+      Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\3.27.8\\CompilerIdC\\CompilerIdC.vcxproj" (default targets).
+      
+      Build succeeded.
+          0 Warning(s)
+          0 Error(s)
+      
+      Time Elapsed 00:00:00.77
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CompilerIdC.exe"
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CompilerIdC.vcxproj"
+      
+      The C compiler identification is MSVC, found in:
+        D:/NBodySim/build/CMakeFiles/3.27.8/CompilerIdC/CompilerIdC.exe
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeDetermineCompilerABI.cmake:57 (try_compile)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "build/_deps/glfw-src/CMakeLists.txt:3 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xcwfr8"
+      binary: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xcwfr8"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "89"
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xcwfr8'
+        
+        Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_95091.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.11.2+c078802d4 for .NET Framework
+        Build started 21-06-2026 01:22:57.
+        
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xcwfr8\\cmTC_95091.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_95091.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xcwfr8\\Debug\\".
+          Creating directory "cmTC_95091.dir\\Debug\\cmTC_95091.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_95091.dir\\Debug\\cmTC_95091.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_95091.dir\\Debug\\cmTC_95091.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_95091.dir\\Debug\\\\" /Fd"cmTC_95091.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCCompilerABI.c"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.41.34120 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_95091.dir\\Debug\\\\" /Fd"cmTC_95091.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "C:\\mingw64\\share\\cmake-3.27\\Modules\\CMakeCCompilerABI.c"
+          CMakeCCompilerABI.c
+        Link:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xcwfr8\\Debug\\cmTC_95091.exe" /INCREMENTAL /ILK:"cmTC_95091.dir\\Debug\\cmTC_95091.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xcwfr8/Debug/cmTC_95091.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xcwfr8/Debug/cmTC_95091.lib" /MACHINE:X64  /machine:x64 cmTC_95091.dir\\Debug\\CMakeCCompilerABI.obj
+          cmTC_95091.vcxproj -> D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xcwfr8\\Debug\\cmTC_95091.exe
+        FinalizeBuildStatus:
+          Deleting file "cmTC_95091.dir\\Debug\\cmTC_95091.tlog\\unsuccessfulbuild".
+          Touching "cmTC_95091.dir\\Debug\\cmTC_95091.tlog\\cmTC_95091.lastbuildstate".
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xcwfr8\\cmTC_95091.vcxproj" (default targets).
+        
+        Build succeeded.
+            0 Warning(s)
+            0 Error(s)
+        
+        Time Elapsed 00:00:00.69
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "C:/mingw64/share/cmake-3.27/Modules/CheckCSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake:97 (CHECK_C_SOURCE_COMPILES)"
+      - "C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "build/_deps/glfw-src/CMakeLists.txt:60 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-v1usny"
+      binary: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-v1usny"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "89"
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/NBodySim/build/_deps/glfw-src/CMake/modules"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-v1usny'
+        
+        Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_70a96.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.11.2+c078802d4 for .NET Framework
+        Build started 21-06-2026 01:22:58.
+        
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\cmTC_70a96.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_70a96.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\Debug\\".
+          Creating directory "cmTC_70a96.dir\\Debug\\cmTC_70a96.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_70a96.dir\\Debug\\cmTC_70a96.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_70a96.dir\\Debug\\cmTC_70a96.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_70a96.dir\\Debug\\\\" /Fd"cmTC_70a96.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\src.c"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.41.34120 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_70a96.dir\\Debug\\\\" /Fd"cmTC_70a96.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\src.c"
+          src.c
+        D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\cmTC_70a96.vcxproj]
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\cmTC_70a96.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\cmTC_70a96.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-v1usny\\cmTC_70a96.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.42
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "build/_deps/glfw-src/CMakeLists.txt:60 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthreads"
+    directories:
+      source: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-w5mo1h"
+      binary: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-w5mo1h"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "89"
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/NBodySim/build/_deps/glfw-src/CMake/modules"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-w5mo1h'
+        
+        Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_0534e.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.11.2+c078802d4 for .NET Framework
+        Build started 21-06-2026 01:22:59.
+        
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\cmTC_0534e.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_0534e.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\Debug\\".
+          Creating directory "cmTC_0534e.dir\\Debug\\cmTC_0534e.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_0534e.dir\\Debug\\cmTC_0534e.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_0534e.dir\\Debug\\cmTC_0534e.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_0534e.dir\\Debug\\\\" /Fd"cmTC_0534e.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\CheckFunctionExists.c"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.41.34120 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_0534e.dir\\Debug\\\\" /Fd"cmTC_0534e.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\CheckFunctionExists.c"
+          CheckFunctionExists.c
+        Link:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\Debug\\cmTC_0534e.exe" /INCREMENTAL /ILK:"cmTC_0534e.dir\\Debug\\cmTC_0534e.ilk" /NOLOGO pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-w5mo1h/Debug/cmTC_0534e.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-w5mo1h/Debug/cmTC_0534e.lib" /MACHINE:X64  /machine:x64 cmTC_0534e.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\cmTC_0534e.vcxproj]
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\cmTC_0534e.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\cmTC_0534e.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-w5mo1h\\cmTC_0534e.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.53
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/mingw64/share/cmake-3.27/Modules/CheckLibraryExists.cmake:69 (try_compile)"
+      - "C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "build/_deps/glfw-src/CMakeLists.txt:60 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthread"
+    directories:
+      source: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xmcpm5"
+      binary: "D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xmcpm5"
+    cmakeVariables:
+      CMAKE_CUDA_ARCHITECTURES: "89"
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "D:/NBodySim/build/_deps/glfw-src/CMake/modules"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xmcpm5'
+        
+        Run Build Command(s): "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_e5cdb.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.11.2+c078802d4 for .NET Framework
+        Build started 21-06-2026 01:22:59.
+        
+        Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\cmTC_e5cdb.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_e5cdb.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\Debug\\".
+          Creating directory "cmTC_e5cdb.dir\\Debug\\cmTC_e5cdb.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_e5cdb.dir\\Debug\\cmTC_e5cdb.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_e5cdb.dir\\Debug\\cmTC_e5cdb.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\CL.exe /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_e5cdb.dir\\Debug\\\\" /Fd"cmTC_e5cdb.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\CheckFunctionExists.c"
+          Microsoft (R) C/C++ Optimizing Compiler Version 19.41.34120 for x64
+          Copyright (C) Microsoft Corporation.  All rights reserved.
+          cl /c /Zi /W1 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D WIN32 /D _WINDOWS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /Gm- /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_e5cdb.dir\\Debug\\\\" /Fd"cmTC_e5cdb.dir\\Debug\\vc143.pdb" /external:W1 /Gd /TC /errorReport:queue "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\CheckFunctionExists.c"
+          CheckFunctionExists.c
+        Link:
+          C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.41.34120\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\Debug\\cmTC_e5cdb.exe" /INCREMENTAL /ILK:"cmTC_e5cdb.dir\\Debug\\cmTC_e5cdb.ilk" /NOLOGO pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xmcpm5/Debug/cmTC_e5cdb.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"D:/NBodySim/build/CMakeFiles/CMakeScratch/TryCompile-xmcpm5/Debug/cmTC_e5cdb.lib" /MACHINE:X64  /machine:x64 cmTC_e5cdb.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthread.lib' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\cmTC_e5cdb.vcxproj]
+        Done Building Project "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\cmTC_e5cdb.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\cmTC_e5cdb.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'pthread.lib' [D:\\NBodySim\\build\\CMakeFiles\\CMakeScratch\\TryCompile-xmcpm5\\cmTC_e5cdb.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.56
+        
+      exitCode: 1
+...

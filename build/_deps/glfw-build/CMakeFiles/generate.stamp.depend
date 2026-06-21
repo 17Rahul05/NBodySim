@@ -1,0 +1,25 @@
+# CMake generation dependency list for this directory.
+C:/mingw64/share/cmake-3.27/Modules/BasicConfigVersion-SameMajorVersion.cmake.in
+C:/mingw64/share/cmake-3.27/Modules/CMakeCInformation.cmake
+C:/mingw64/share/cmake-3.27/Modules/CMakeCommonLanguageInclude.cmake
+C:/mingw64/share/cmake-3.27/Modules/CMakeDependentOption.cmake
+C:/mingw64/share/cmake-3.27/Modules/CMakeLanguageInformation.cmake
+C:/mingw64/share/cmake-3.27/Modules/CMakePackageConfigHelpers.cmake
+C:/mingw64/share/cmake-3.27/Modules/CheckCSourceCompiles.cmake
+C:/mingw64/share/cmake-3.27/Modules/CheckIncludeFile.cmake
+C:/mingw64/share/cmake-3.27/Modules/CheckLibraryExists.cmake
+C:/mingw64/share/cmake-3.27/Modules/Compiler/CMakeCommonCompilerMacros.cmake
+C:/mingw64/share/cmake-3.27/Modules/Compiler/MSVC-C.cmake
+C:/mingw64/share/cmake-3.27/Modules/Compiler/MSVC.cmake
+C:/mingw64/share/cmake-3.27/Modules/FindPackageHandleStandardArgs.cmake
+C:/mingw64/share/cmake-3.27/Modules/FindPackageMessage.cmake
+C:/mingw64/share/cmake-3.27/Modules/FindThreads.cmake
+C:/mingw64/share/cmake-3.27/Modules/GNUInstallDirs.cmake
+C:/mingw64/share/cmake-3.27/Modules/Internal/CheckSourceCompiles.cmake
+C:/mingw64/share/cmake-3.27/Modules/Platform/Windows-MSVC-C.cmake
+C:/mingw64/share/cmake-3.27/Modules/Platform/Windows-MSVC.cmake
+C:/mingw64/share/cmake-3.27/Modules/WriteBasicConfigVersionFile.cmake
+D:/NBodySim/build/CMakeFiles/3.27.8/CMakeCCompiler.cmake
+D:/NBodySim/build/_deps/glfw-src/CMake/cmake_uninstall.cmake.in
+D:/NBodySim/build/_deps/glfw-src/CMake/glfw3Config.cmake.in
+D:/NBodySim/build/_deps/glfw-src/CMakeLists.txt

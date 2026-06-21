@@ -1,0 +1,10 @@
+^D:\NBODYSIM\BUILD\_DEPS\GLFW-SUBBUILD\CMAKEFILES\990FF2F00FBD2589893692E3EAF4993E\GENERATE.STAMP.RULE
+setlocal
+C:\mingw64\bin\cmake.exe -SD:/NBodySim/build/_deps/glfw-subbuild -BD:/NBodySim/build/_deps/glfw-subbuild --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/NBodySim/build/_deps/glfw-subbuild/glfw-populate.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

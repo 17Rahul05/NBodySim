@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+
+# Enable C++ and CUDA
+project(NBodySimulator LANGUAGES CXX CUDA)
+
+# Enforce modern standards
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+
+# Target the Nvidia RTX 4060
+set(CMAKE_CUDA_ARCHITECTURES 89)
+
+# Locate dependencies
+find_package(OpenGL REQUIRED)
+find_package(CUDAToolkit REQUIRED)
+
+# Fetch GLFW from source
+include(FetchContent)
+FetchContent_Declare(
+    glfw
+    GIT_REPOSITORY https://github.com/glfw/glfw.git
+    GIT_TAG        3.4
+)
+FetchContent_MakeAvailable(glfw)
+
+# Define Source Files
+set(SOURCES
+    src/main.cpp
+    src/glad.c
+    src/kernel.cu
+)
+
+add_executable(${PROJECT_NAME} ${SOURCES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE include)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    glfw
+    OpenGL::GL
+    CUDA::cudart
+)

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\eb47e0f58aa0037630fd904cafad4035\glm-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\a248dd18dd5be1ca58d416926c080116\glm-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\5ae42f6cda2b9514570cedc05898f031\glm-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="D:\NBodySim\build\_deps\glm-subbuild\CMakeFiles\glm-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{EAFD3DC0-CACA-33B5-BA1D-CA47F198FC25}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
