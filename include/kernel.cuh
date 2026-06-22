@@ -9,7 +9,7 @@
 constexpr int NUM_PARTICLES = 10000;
 
 // Setup Functions
-void initCuda(unsigned int VBO, float* initialVelocities);
+void initCuda(unsigned int VBO_pos, unsigned int VBO_vel);
 void runPhysicsStep(float dt);
 void cleanupCuda();
 

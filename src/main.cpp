@@ -2,6 +2,8 @@
 #include <GLFW/glfw3.h>
 #include <iostream>
 #include <ctime>
+#include <cmath>
+#include <cstdlib>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -28,6 +30,17 @@ bool firstMouse = true;
 // Timing
 float deltaTime = 0.0f;
 float lastFrameTime = 0.0f;
+
+// Box-Muller Transform
+void boxMuller(float& z0, float& z1) {
+    float u1 = (float)rand() / RAND_MAX;
+    float u2 = (float)rand() / RAND_MAX;
+    if (u1 <= 0) u1 = 1e-7f;
+
+    float mag = std::sqrt(-2.0f * std::log(u1));
+    z0 = mag * std::cos(2.0f * glm::pi<float>() * u2);
+    z1 = mag * std::sin(2.0f * glm::pi<float>() * u2);
+}
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
@@ -121,8 +134,11 @@ int main() {
     float* initialPositions = new float[NUM_PARTICLES * 4];
     float* initialVelocities = new float[NUM_PARTICLES * 4];
 
-    float G             = 0.5f;     // Must match in kernel.cu
-    float blackHoleMass = 50000.0f;
+    float G               = 0.5f;     // Must match in kernel.cu
+    float blackHoleMass   = 50000.0f;
+    float diskInnerRadius = 15.0f;
+    float diskOuterRadius = 150.0f;
+    float diskScaleHeight = 4.0f;
 
     glm::vec3 upVector(0.0f, 1.0f, 0.0f);
 
@@ -137,48 +153,57 @@ int main() {
             initialVelocities[2] = 0.0f;
             initialVelocities[3] = 0.0f;
         } else {
-            float x    = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;
-            float y    = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;
-            float z    = (((float)rand() / RAND_MAX) - 0.5f) * 200.0f;
+            // Positions in polar coords
+            float theta  = ((float)rand() / RAND_MAX) * 2.0f * glm::pi<float>();
+            float u      = (float)rand()  / RAND_MAX;
+            float rMinSq = diskInnerRadius * diskInnerRadius;
+            float rMaxSq = diskOuterRadius * diskOuterRadius;
+            float r      = std::sqrt(rMinSq + u * (rMaxSq - rMinSq));
+
+            float x = r * std::cos(theta);
+            float z = r * std::sin(theta);
+
+            // Height via Box-Muller: a soft Gaussian thickness transform
+            float g0, g1;
+            boxMuller(g0, g1);
+            float y    = g0 * diskScaleHeight;
             float mass = ((float)rand() / RAND_MAX) * 4.0f + 1.0f;
-    
-            y *= 0.1f; 
-    
+
             initialPositions[i * 4 + 0] = x;
             initialPositions[i * 4 + 1] = y;
             initialPositions[i * 4 + 2] = z;
             initialPositions[i * 4 + 3] = mass;
     
-            glm::vec3 pos(x, y, z);
-            glm::vec3 tangent(0.0f);
-            float distance = glm::length(pos);
+            float speed = std::sqrt((G * blackHoleMass) / r);
+            float vx = -std::sin(theta) * speed;
+            float vz =  std::cos(theta) * speed;
+            float vy =  g1 * (diskScaleHeight * 0.05f);
     
-            if (distance > 0.1f) {
-                glm::vec3 dir = glm::normalize(pos);
-                tangent = glm::cross(upVector, dir);
-                tangent = glm::normalize(tangent);
-            }
-    
-            float speed = std::sqrt((G * blackHoleMass) / distance);
-    
-            initialVelocities[i * 4 + 0] = tangent.x * speed;
-            initialVelocities[i * 4 + 1] = tangent.y * speed;
-            initialVelocities[i * 4 + 2] = tangent.z * speed;
+            initialVelocities[i * 4 + 0] = vx;
+            initialVelocities[i * 4 + 1] = vy;
+            initialVelocities[i * 4 + 2] = vz;
             initialVelocities[i * 4 + 3] = 0.0f; 
         }
     }
 
-    unsigned int VAO, VBO;
+    unsigned int VAO, VBO_pos, VBO_vel;
     glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
+    glGenBuffers(1, &VBO_pos);
+    glGenBuffers(1, &VBO_vel);
 
     glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_pos);
     glBufferData(GL_ARRAY_BUFFER, bufferSize, initialPositions, GL_DYNAMIC_DRAW);
     glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    initCuda(VBO, initialVelocities);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_vel);
+    glBufferData(GL_ARRAY_BUFFER, bufferSize, initialVelocities, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+
+    initCuda(VBO_pos, VBO_vel);
     delete[] initialPositions;
     delete[] initialVelocities;
 

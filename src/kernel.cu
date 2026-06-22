@@ -4,8 +4,8 @@
 #define BLOCK_SIZE 256
 
 // Global Variables for CUDA Context
-cudaGraphicsResource_t vbo_resource; // Bridge to OpenGL VBO
-float4* d_velocities;                // Pure CUDA device array for velocities
+cudaGraphicsResource_t vbo_pos_resource; // Bridge to OpenGL Position VBO
+cudaGraphicsResource_t vbo_vel_resource; // Bridge to OpenGL Velocity VBO
 
 // CORE Physics Kernel
 __global__ void nBodyGravity(float4* positions, float4* velocities, float dt, int numParticles) {
@@ -135,26 +135,23 @@ __global__ void resolveCollisions(float4* positions, float4* velocities, int num
 }
 
 // Register OpenGL VBO with CUDA
-void initCuda(unsigned int VBO, float* initialVelocities) {
-    cudaError_t err = cudaGraphicsGLRegisterBuffer(&vbo_resource, VBO, cudaGraphicsMapFlagsNone);
-    if (err != cudaSuccess) {
-        std::cerr << "CUDA failed to register VBO: " << cudaGetErrorString(err) << std::endl;
-        return;
-    }
-    size_t size = NUM_PARTICLES * sizeof(float4);
-    cudaMalloc((void**)&d_velocities, size);
-    cudaMemcpy(d_velocities, initialVelocities, size, cudaMemcpyHostToDevice);
+void initCuda(unsigned int VBO_pos, unsigned int VBO_vel) {
+    cudaGraphicsGLRegisterBuffer(&vbo_pos_resource, VBO_pos, cudaGraphicsMapFlagsNone);
+    cudaGraphicsGLRegisterBuffer(&vbo_vel_resource, VBO_vel, cudaGraphicsMapFlagsNone);
     std::cout << "[CUDA] Interop and Memory initialized successfully." << std::endl;
 }
 
 // Bridge Function called every time step
 void runPhysicsStep(float dt) {
     float4* d_positions;
+    float4* d_velocities;
     size_t num_bytes;
 
-    // Lock VBO and get device pointer
-    cudaGraphicsMapResources(1, &vbo_resource, 0);
-    cudaGraphicsResourceGetMappedPointer((void**)&d_positions, &num_bytes, vbo_resource);
+    // Lock VBOs and get device pointer
+    cudaGraphicsMapResources(1, &vbo_pos_resource, 0);
+    cudaGraphicsResourceGetMappedPointer((void**)&d_positions, &num_bytes, vbo_pos_resource);
+    cudaGraphicsMapResources(1, &vbo_vel_resource, 0);
+    cudaGraphicsResourceGetMappedPointer((void**)&d_velocities, &num_bytes, vbo_vel_resource);
 
     int threadsPerBlock = BLOCK_SIZE;
     int blocksPerGrid   = (NUM_PARTICLES + threadsPerBlock - 1) / threadsPerBlock;
@@ -164,10 +161,11 @@ void runPhysicsStep(float dt) {
     resolveCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, NUM_PARTICLES);
 
     // Unlock VBO so OpenGL can draw it
-    cudaGraphicsUnmapResources(1, &vbo_resource, 0);
+    cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
+    cudaGraphicsUnmapResources(1, &vbo_vel_resource, 0);
 }
 
 void cleanupCuda() {
-    cudaGraphicsUnregisterResource(vbo_resource);
-    cudaFree(d_velocities);
+    cudaGraphicsUnregisterResource(vbo_pos_resource);
+    cudaGraphicsUnregisterResource(vbo_vel_resource);
 }
