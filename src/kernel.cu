@@ -66,16 +66,72 @@ __global__ void nBodyGravity(float4* positions, float4* velocities, float dt, in
 
 // Integration Kernel
 __global__ void integrate(float4* positions, float4* velocities, float dt, int numParticles) {
-    int particle = blockIdx.x * blockDim.x + threadIdx.x;
-    if (particle > numParticles) return;
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tid > numParticles) return;
 
-    float4 myPos = positions[particle];
-    float4 myVel = velocities[particle];
+    float4 myPos = positions[tid];
+    float4 myVel = velocities[tid];
 
     myPos.x += myVel.x * dt;
     myPos.y += myVel.y * dt;
     myPos.z += myVel.z * dt;
-    positions[particle] = myPos;
+    positions[tid] = myPos;
+}
+
+// Collision Detection Kernel
+__global__ void resolveCollisions(float4* positions, float4* velocities, int numParticles) {
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tid >= numParticles) return;
+
+    float4 myPos = positions[tid];
+    float4 myVel = velocities[tid];
+
+    // Skip particle is mass = 0 (dead)
+    if (myPos.w <= 0.0f) return;
+    bool modified = false;
+    bool isDead = false;
+
+    for (int j = 0; j < numParticles; ++j) {
+        if (j == tid) continue;
+
+        float4 otherPos = positions[j];
+        if (otherPos.w <= 0.0f) continue;
+        float dx  = otherPos.x - myPos.x;
+        float dy  = otherPos.y - myPos.y;
+        float dz  = otherPos.z - myPos.z;
+        float dis = sqrt(dx*dx + dy*dy + dz*dz);
+
+        float scaleFactor  = 0.05f;
+        float myRadius     = cbrtf(myPos.w)    * scaleFactor;
+        float otherRadius  = cbrtf(otherPos.w) * scaleFactor;
+        float collisionDis = myRadius + otherRadius;
+
+        if (dis < collisionDis) {
+            bool iAmEater = (myPos.w > otherPos.w) || (myPos.w == otherPos.w && tid < j);
+            if (!iAmEater) {
+                isDead = true;
+                break;
+            }
+            
+            float stolenMass = atomicExch(&positions[j].w, 0.0f);
+            if (stolenMass <= 0.0f) continue;
+            
+            // Mass and Momentum conservation
+            float4 otherVel = velocities[j];
+            float  newMass  = myPos.w + stolenMass;
+            
+            myVel.x = (myPos.w * myVel.x + stolenMass * otherVel.x) / newMass;
+            myVel.y = (myPos.w * myVel.y + stolenMass * otherVel.y) / newMass;
+            myVel.z = (myPos.w * myVel.z + stolenMass * otherVel.z) / newMass;
+            myPos.w = newMass;
+            modified = true;
+        }
+    }
+
+    if (modified && !isDead) {
+        positions[tid] = myPos;
+        velocities[tid] = myVel;
+    }
 }
 
 // Register OpenGL VBO with CUDA
@@ -105,6 +161,7 @@ void runPhysicsStep(float dt) {
 
     nBodyGravity<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, NUM_PARTICLES);
     integrate<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, NUM_PARTICLES);
+    resolveCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, NUM_PARTICLES);
 
     // Unlock VBO so OpenGL can draw it
     cudaGraphicsUnmapResources(1, &vbo_resource, 0);

@@ -12,7 +12,7 @@ void main() {
     gl_Position = projection * view * actualPosition;
 
     // base size scaled by mass (logarithmic scaling)
-    float baseSize = 3.0 + log(v_mass) * 3.0;
+    float baseSize = (v_mass > 0.0 ? 3.0 + log(v_mass) * 3.0 : 1.0);
 
     // Divide by depth(w) for perspective scaling
     gl_PointSize = baseSize * (100.0 / gl_Position.w);

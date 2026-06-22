@@ -12,3 +12,8 @@ constexpr int NUM_PARTICLES = 10000;
 void initCuda(unsigned int VBO, float* initialVelocities);
 void runPhysicsStep(float dt);
 void cleanupCuda();
+
+// Physics kernels
+// void nBodyGravity(float4* positions, float4* velocities, float dt, int numParticles);
+// void integrate(float4* positions, float4* velocities, float dt, int numParticles);
+// void resolveCollisions(float4* positions, float4* velocities, int numParticles);
