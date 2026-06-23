@@ -36,6 +36,17 @@ set(SOURCES
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
+# Force MSVC to use the modern standard-conforming preprocessor
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE 
+        "$<$<COMPILE_LANGUAGE:CXX>:/Zc:preprocessor>" 
+        "$<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=/Zc:preprocessor>"
+    )
+endif()
+
+# Enable extended lambdas for Thrust device algorithms
+target_compile_options(${PROJECT_NAME} PRIVATE "$<$<COMPILE_LANGUAGE:CUDA>:--extended-lambda>")
+
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

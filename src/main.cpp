@@ -30,6 +30,10 @@ bool firstMouse = true;
 // Timing
 float deltaTime = 0.0f;
 float lastFrameTime = 0.0f;
+int frameCount = 0;
+
+// particle count
+int activeParticles = NUM_PARTICLES;
 
 // Box-Muller Transform
 void boxMuller(float& z0, float& z1) {
@@ -38,8 +42,9 @@ void boxMuller(float& z0, float& z1) {
     if (u1 <= 0) u1 = 1e-7f;
 
     float mag = std::sqrt(-2.0f * std::log(u1));
-    z0 = mag * std::cos(2.0f * glm::pi<float>() * u2);
-    z1 = mag * std::sin(2.0f * glm::pi<float>() * u2);
+    float ang = 2.0f * glm::pi<float>() * u2;
+    z0 = mag * std::cos(ang);
+    z1 = mag * std::sin(ang);
 }
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
@@ -212,6 +217,7 @@ int main() {
     srand(static_cast<unsigned int>(time(nullptr)));
     lastFrameTime = glfwGetTime();
 
+
     std::cout << "[OpenGL] Entering render loop..." << std::endl;
     while (!glfwWindowShouldClose(window)) {
 
@@ -220,7 +226,12 @@ int main() {
         lastFrameTime          = currentFrameTime;
         
         processInput(window);
-        runPhysicsStep(deltaTime);
+        runPhysicsStep(deltaTime, activeParticles);
+        frameCount++;
+
+        if (frameCount % 60 == 0) { // Running GC once a second
+            runGC(activeParticles);
+        }
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -232,7 +243,7 @@ int main() {
         particleShader.setMat4("view", view);
 
         glBindVertexArray(VAO);
-        glDrawArrays(GL_POINTS, 0, NUM_PARTICLES);
+        glDrawArrays(GL_POINTS, 0, activeParticles);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

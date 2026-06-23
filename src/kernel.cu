@@ -1,6 +1,12 @@
 #include "kernel.cuh"
 #include <iostream>
 
+// GC headers
+#include <thrust/device_ptr.h>
+#include <thrust/partition.h>
+#include <thrust/execution_policy.h>
+#include <thrust/tuple.h>
+
 #define BLOCK_SIZE 256
 
 // Global Variables for CUDA Context
@@ -142,7 +148,7 @@ void initCuda(unsigned int VBO_pos, unsigned int VBO_vel) {
 }
 
 // Bridge Function called every time step
-void runPhysicsStep(float dt) {
+void runPhysicsStep(float dt, int activeParticles) {
     float4* d_positions;
     float4* d_velocities;
     size_t num_bytes;
@@ -156,13 +162,51 @@ void runPhysicsStep(float dt) {
     int threadsPerBlock = BLOCK_SIZE;
     int blocksPerGrid   = (NUM_PARTICLES + threadsPerBlock - 1) / threadsPerBlock;
 
-    nBodyGravity<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, NUM_PARTICLES);
-    integrate<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, NUM_PARTICLES);
-    resolveCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, NUM_PARTICLES);
+    nBodyGravity<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, activeParticles);
+    integrate<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, activeParticles);
+    resolveCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, activeParticles);
 
     // Unlock VBO so OpenGL can draw it
     cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
     cudaGraphicsUnmapResources(1, &vbo_vel_resource, 0);
+}
+
+
+// GC FUNCTIONS
+// ========================================
+// Return new number of active particles
+int compactParticles(float4* d_positions, float4* d_velocities, int currentNumParticles) {
+    thrust::device_ptr<float4> dev_pos(d_positions);
+    thrust::device_ptr<float4> dev_vel(d_velocities);
+
+    auto start_it = thrust::make_zip_iterator(thrust::make_tuple(dev_pos, dev_vel));
+    auto end_it   = start_it + currentNumParticles;
+
+    auto new_end_it = thrust::partition(thrust::device, start_it, end_it,
+        [] __device__ (const thrust::tuple<float4, float4>& t) {
+            return thrust::get<0>(t).w > 0.0f;
+        }
+    );
+
+    return new_end_it - start_it;
+}
+
+void runGC(int& activeParticles) {
+    float4* d_positions;
+    float4* d_velocities;
+    size_t num_bytes;
+
+    cudaGraphicsMapResources(1, &vbo_pos_resource, 0);
+    cudaGraphicsResourceGetMappedPointer((void**)&d_positions, &num_bytes, vbo_pos_resource);
+    cudaGraphicsMapResources(1, &vbo_vel_resource, 0);
+    cudaGraphicsResourceGetMappedPointer((void**)&d_velocities, &num_bytes, vbo_vel_resource);
+
+    activeParticles = compactParticles(d_positions, d_velocities, activeParticles);
+
+    cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
+    cudaGraphicsUnmapResources(1, &vbo_vel_resource, 0);
+
+    std::cout << "GC Run -> Active Particles: " << activeParticles << std::endl;
 }
 
 void cleanupCuda() {
