@@ -18,9 +18,12 @@ float4* d_prevPositions  = nullptr; // Position at the beginning of a frame
 float4* d_collisionAccum = nullptr; // (x,y,z -> momentum in x,y,z :: w -> mass)
 int*    d_isEaten        = nullptr;
 
+// Velocity Verlet Variablies
+float4* d_accelerations  = nullptr;
+bool    g_accelinitial   = false;
 
 // CORE Physics Kernel
-__global__ void nBodyGravity(float4* positions, float4* velocities, float dt, int numParticles) {
+__global__ void computeAcceleration(float4* positions, float4* d_accelerations, int numParticles) {
 
     __shared__ float4 sharedPos[BLOCK_SIZE];
 
@@ -30,7 +33,7 @@ __global__ void nBodyGravity(float4* positions, float4* velocities, float dt, in
     if (tid < numParticles) myPos = positions[tid];
     
     float3 acceleration = make_float3(0.0f, 0.0f, 0.0f);
-    float softening = 2.0f;     // softening factor prevents forces from exploding to infinity if particles collide
+    float softening = 15.0f;    // softening factor prevents forces from exploding to infinity if particles collide
     float G =         0.5f;     // Gravity constant for simulation
 
     int numTiles = (numParticles + BLOCK_SIZE - 1) / BLOCK_SIZE;
@@ -67,27 +70,42 @@ __global__ void nBodyGravity(float4* positions, float4* velocities, float dt, in
         __syncthreads();
     }
 
-    if (tid < numParticles) {
-        float4 myVel = velocities[tid];
-        myVel.x += acceleration.x * dt;
-        myVel.y += acceleration.y * dt;
-        myVel.z += acceleration.z * dt;
-        velocities[tid] = myVel;
-    }
+    if (tid < numParticles) d_accelerations[tid] = make_float4(acceleration.x, acceleration.y, acceleration.z, 0.0f);
 }
 
-// Integration Kernel
-__global__ void integrate(float4* positions, float4* velocities, float dt, int numParticles) {
+// Velocity Verlet Integrator (Phase 1) 
+__global__ void halfStepVelocity(float4* positions, float4* velocities, float4* d_accelerations, float dt, int numParticles) {
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= numParticles) return;
 
     float4 myPos = positions[tid];
     float4 myVel = velocities[tid];
+    float4 myAcc = d_accelerations[tid];
 
+    myVel.x += myAcc.x * dt * 0.5f;
+    myVel.y += myAcc.y * dt * 0.5f;
+    myVel.z += myAcc.z * dt * 0.5f;
     myPos.x += myVel.x * dt;
     myPos.y += myVel.y * dt;
     myPos.z += myVel.z * dt;
+
     positions[tid] = myPos;
+    velocities[tid] = myVel;
+}
+
+// Velocity Verlet Integrator (Phase 2) 
+__global__ void syncVelocity(float4* velocities, float4* d_accelerations, float dt, int numParticles) {
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tid >= numParticles) return;
+
+    float4 myVel = velocities[tid];
+    float4 myAcc = d_accelerations[tid];
+
+    myVel.x += myAcc.x * dt * 0.5f;
+    myVel.y += myAcc.y * dt * 0.5f;
+    myVel.z += myAcc.z * dt * 0.5f;
+
+    velocities[tid] = myVel;
 }
 
 __global__ void detectCollisions(float4* positions, float4* prevPositions, float4* velocities, float4* collisionAccum, int* isEaten, float dt, int numParticles) {
@@ -187,6 +205,7 @@ void initCuda(unsigned int VBO_pos, unsigned int VBO_vel) {
 
     cudaMalloc(&d_prevPositions,   NUM_PARTICLES * sizeof(float4));
     cudaMalloc(&d_collisionAccum,  NUM_PARTICLES * sizeof(float4));
+    cudaMalloc(&d_accelerations,   NUM_PARTICLES * sizeof(float4));
     cudaMalloc(&d_isEaten,         NUM_PARTICLES * sizeof(int));
 
     std::cout << "[CUDA] Interop and Memory initialized successfully." << std::endl;
@@ -207,13 +226,20 @@ void runPhysicsStep(float dt, int activeParticles) {
     int threadsPerBlock = BLOCK_SIZE;
     int blocksPerGrid   = (activeParticles + threadsPerBlock - 1) / threadsPerBlock;
 
-    cudaMemcpyAsync(d_prevPositions, d_positions, activeParticles * sizeof(float4), cudaMemcpyDeviceToDevice);
-    nBodyGravity<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, activeParticles);
-    integrate<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, activeParticles);
-    cudaMemsetAsync(d_collisionAccum, 0, activeParticles * sizeof(float4));
-    cudaMemsetAsync(d_isEaten, 0, activeParticles * sizeof(int));
-    detectCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_prevPositions, d_velocities, d_collisionAccum, d_isEaten, dt, activeParticles);
-    finalizeCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
+    if (!g_accelinitial) {
+        computeAcceleration <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_accelerations, activeParticles);
+        g_accelinitial = true;
+    }
+
+    cudaMemcpyAsync     (d_prevPositions, d_positions, activeParticles * sizeof(float4), cudaMemcpyDeviceToDevice);
+    halfStepVelocity    <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_accelerations, dt, activeParticles);
+    computeAcceleration <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_accelerations, activeParticles);
+    syncVelocity        <<<blocksPerGrid, threadsPerBlock>>> (d_velocities, d_accelerations, dt, activeParticles);
+
+    cudaMemsetAsync     (d_collisionAccum, 0, activeParticles * sizeof(float4));
+    cudaMemsetAsync     (d_isEaten, 0, activeParticles * sizeof(int));
+    detectCollisions    <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_prevPositions, d_velocities, d_collisionAccum, d_isEaten, dt, activeParticles);
+    finalizeCollisions  <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
 
     // Unlock VBO so OpenGL can draw it
     cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
@@ -229,13 +255,14 @@ int compactParticles(float4* d_positions, float4* d_velocities, int currentNumPa
     thrust::device_ptr<float4> dev_vel(d_velocities);
     thrust::device_ptr<float4> dev_prevPos(d_prevPositions);
     thrust::device_ptr<float4> dev_colAcc(d_collisionAccum);
+    thrust::device_ptr<float4> dev_Accel(d_accelerations);
     thrust::device_ptr<int>    dev_dead(d_isEaten);
 
-    auto start_it = thrust::make_zip_iterator(thrust::make_tuple(dev_pos, dev_vel, dev_prevPos, dev_colAcc, dev_dead));
+    auto start_it = thrust::make_zip_iterator(thrust::make_tuple(dev_pos, dev_vel, dev_prevPos, dev_colAcc, dev_Accel, dev_dead));
     auto end_it   = start_it + currentNumParticles;
 
     auto new_end_it = thrust::partition(thrust::device, start_it, end_it,
-        [] __device__ (const thrust::tuple<float4, float4, float4, float4, int>& t) {
+        [] __device__ (const thrust::tuple<float4, float4, float4, float4, float4, int>& t) {
             return thrust::get<0>(t).w > 0.0f;
         }
     );
@@ -267,5 +294,6 @@ void cleanupCuda() {
 
     cudaFree(d_prevPositions);
     cudaFree(d_collisionAccum);
+    cudaFree(d_accelerations);
     cudaFree(d_isEaten);
 }

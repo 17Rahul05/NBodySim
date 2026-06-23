@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <vector>
+#include <algorithm>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -31,6 +32,9 @@ bool firstMouse = true;
 float deltaTime = 0.0f;
 float lastFrameTime = 0.0f;
 int frameCount = 0;
+
+const float FIXED_DT = 0.005f;
+float physicsAccumulator = 0.0f;
 
 // particle count
 int activeParticles = NUM_PARTICLES;
@@ -145,50 +149,77 @@ int main() {
     float diskOuterRadius = 150.0f;
     float diskScaleHeight = 4.0f;
 
-    glm::vec3 upVector(0.0f, 1.0f, 0.0f);
+    initialPositions[0] = 0.0f;
+    initialPositions[1] = 0.0f;
+    initialPositions[2] = 0.0f;
+    initialPositions[3] = blackHoleMass;
+    initialVelocities[0] = 0.0f;
+    initialVelocities[1] = 0.0f;
+    initialVelocities[2] = 0.0f;
+    initialVelocities[3] = 0.0f;
 
-    for (int i = 0; i < NUM_PARTICLES; i++) {
-        if (i == 0) {
-            initialPositions[0] = 0.0f;
-            initialPositions[1] = 0.0f;
-            initialPositions[2] = 0.0f;
-            initialPositions[3] = blackHoleMass;
-            initialVelocities[0] = 0.0f;
-            initialVelocities[1] = 0.0f;
-            initialVelocities[2] = 0.0f;
-            initialVelocities[3] = 0.0f;
-        } else {
-            // Positions in polar coords
-            float theta  = ((float)rand() / RAND_MAX) * 2.0f * glm::pi<float>();
-            float u      = (float)rand()  / RAND_MAX;
-            float rMinSq = diskInnerRadius * diskInnerRadius;
-            float rMaxSq = diskOuterRadius * diskOuterRadius;
-            float r      = std::sqrt(rMinSq + u * (rMaxSq - rMinSq));
+    struct diskParticle {
+        int index;
+        float r;
+        float theta;
+        float mass;
+    };
 
-            float x = r * std::cos(theta);
-            float z = r * std::sin(theta);
+    std::vector<diskParticle> disk;
+    disk.reserve(activeParticles - 1);
 
-            // Height via Box-Muller: a soft Gaussian thickness transform
-            float g0, g1;
-            boxMuller(g0, g1);
-            float y    = g0 * diskScaleHeight;
-            float mass = ((float)rand() / RAND_MAX) * 4.0f + 1.0f;
+    for (int i = 1; i < NUM_PARTICLES; i++) {
+        // Positions in polar coords
+        float theta  = ((float)rand() / RAND_MAX) * 2.0f * glm::pi<float>();
+        float u      = (float)rand()  / RAND_MAX;
+        float rMinSq = diskInnerRadius * diskInnerRadius;
+        float rMaxSq = diskOuterRadius * diskOuterRadius;
+        float r      = std::sqrt(rMinSq + u * (rMaxSq - rMinSq));
 
-            initialPositions[i * 4 + 0] = x;
-            initialPositions[i * 4 + 1] = y;
-            initialPositions[i * 4 + 2] = z;
-            initialPositions[i * 4 + 3] = mass;
-    
-            float speed = std::sqrt((G * blackHoleMass) / r);
-            float vx = -std::sin(theta) * speed;
-            float vz =  std::cos(theta) * speed;
-            float vy =  g1 * (diskScaleHeight * 0.05f);
-    
-            initialVelocities[i * 4 + 0] = vx;
-            initialVelocities[i * 4 + 1] = vy;
-            initialVelocities[i * 4 + 2] = vz;
-            initialVelocities[i * 4 + 3] = 0.0f; 
-        }
+        float x = r * std::cos(theta);
+        float z = r * std::sin(theta);
+
+        // Height via Box-Muller: a soft Gaussian thickness transform
+        float g0, g1;
+        boxMuller(g0, g1);
+        float y    = g0 * diskScaleHeight;
+        float mass = ((float)rand() / RAND_MAX) * 4.0f + 1.0f;
+
+        initialPositions[i * 4 + 0] = x;
+        initialPositions[i * 4 + 1] = y;
+        initialPositions[i * 4 + 2] = z;
+        initialPositions[i * 4 + 3] = mass;
+        initialVelocities[i * 4 + 1] =  g1 * (diskScaleHeight * 0.05f);
+        disk.push_back({i, r, theta, mass});
+    }
+
+    float velocityDispersionFrac = 0.12f; // For Toomre Stability
+    float enclosedDiskMass       = 0.0f;
+
+    std::vector<int> order(disk.size());
+    for (size_t k = 0; k < order.size(); ++k) order[k] = (int)k;
+    std::sort(order.begin(), order.end(), [&disk](int a, int b) {
+        return disk[a].r < disk[b].r;
+    });
+
+    for (int k : order) {
+        const diskParticle& d = disk[k];
+        float enclosedMass = blackHoleMass + enclosedDiskMass;
+        enclosedDiskMass += d.mass;
+
+        float vCirc = std::sqrtf((G * enclosedMass) / d.r);
+
+        float rg0, rg1;
+        boxMuller(rg0, rg1);
+        float vRadial     = rg0 * vCirc * velocityDispersionFrac;
+        float vTangential = rg1 * vCirc * velocityDispersionFrac * 0.5f + vCirc;
+
+        float vx = vRadial * std::cos(d.theta) - vTangential * std::sin(d.theta);
+        float vz = vRadial * std::sin(d.theta) + vTangential * std::cos(d.theta);
+
+        initialVelocities[d.index * 4 + 0] = vx;
+        initialVelocities[d.index * 4 + 2] = vz;
+        initialVelocities[d.index * 4 + 3] = 0.0f;
     }
 
     unsigned int VAO, VBO_pos, VBO_vel;
@@ -226,7 +257,13 @@ int main() {
         lastFrameTime          = currentFrameTime;
         
         processInput(window);
-        runPhysicsStep(deltaTime, activeParticles);
+
+        physicsAccumulator += deltaTime;
+        if (physicsAccumulator > 0.1f) physicsAccumulator = 0.1f;
+        while (physicsAccumulator > FIXED_DT) {
+            runPhysicsStep(FIXED_DT, activeParticles);
+            physicsAccumulator -= FIXED_DT;
+        }
         frameCount++;
 
         if (frameCount % 60 == 0) { // Running GC once a second

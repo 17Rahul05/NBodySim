@@ -20,8 +20,3 @@ void initCuda(unsigned int VBO_pos, unsigned int VBO_vel);
 void runPhysicsStep(float dt, int activeParticles);
 void runGC(int& activeParticles);
 void cleanupCuda();
-
-// Physics kernels
-// void nBodyGravity(float4* positions, float4* velocities, float dt, int numParticles);
-// void integrate(float4* positions, float4* velocities, float dt, int numParticles);
-// void resolveCollisions(float4* positions, float4* velocities, int numParticles);
