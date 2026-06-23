@@ -13,6 +13,12 @@
 cudaGraphicsResource_t vbo_pos_resource; // Bridge to OpenGL Position VBO
 cudaGraphicsResource_t vbo_vel_resource; // Bridge to OpenGL Velocity VBO
 
+// Collision Variables
+float4* d_prevPositions  = nullptr; // Position at the beginning of a frame
+float4* d_collisionAccum = nullptr; // (x,y,z -> momentum in x,y,z :: w -> mass)
+int*    d_isEaten        = nullptr;
+
+
 // CORE Physics Kernel
 __global__ void nBodyGravity(float4* positions, float4* velocities, float dt, int numParticles) {
 
@@ -73,7 +79,7 @@ __global__ void nBodyGravity(float4* positions, float4* velocities, float dt, in
 // Integration Kernel
 __global__ void integrate(float4* positions, float4* velocities, float dt, int numParticles) {
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid > numParticles) return;
+    if (tid >= numParticles) return;
 
     float4 myPos = positions[tid];
     float4 myVel = velocities[tid];
@@ -84,57 +90,91 @@ __global__ void integrate(float4* positions, float4* velocities, float dt, int n
     positions[tid] = myPos;
 }
 
-// Collision Detection Kernel
-__global__ void resolveCollisions(float4* positions, float4* velocities, int numParticles) {
+__global__ void detectCollisions(float4* positions, float4* prevPositions, float4* velocities, float4* collisionAccum, int* isEaten, float dt, int numParticles) {
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= numParticles) return;
 
-    float4 myPos = positions[tid];
-    float4 myVel = velocities[tid];
+    float4 myPos     = positions[tid];
+    float4 myPrevPos = prevPositions[tid];
+    float4 myVel     = velocities[tid];
 
-    // Skip particle is mass = 0 (dead)
-    if (myPos.w <= 0.0f) return;
-    bool modified = false;
-    bool isDead = false;
+    const float scaleFactor = 0.05f;
+
+    float myRadius      = cbrtf(myPos.w) * scaleFactor;
+    int   bestEater     = -1;
+    float bestEaterMass = -1.0f;
 
     for (int j = 0; j < numParticles; ++j) {
         if (j == tid) continue;
-
         float4 otherPos = positions[j];
-        if (otherPos.w <= 0.0f) continue;
-        float dx  = otherPos.x - myPos.x;
-        float dy  = otherPos.y - myPos.y;
-        float dz  = otherPos.z - myPos.z;
-        float dis = sqrt(dx*dx + dy*dy + dz*dz);
+        
+        bool otherIsBigger = (otherPos.w > myPos.w) || (otherPos.w == myPos.w && j < tid);
+        if (!otherIsBigger) continue;
 
-        float scaleFactor  = 0.05f;
-        float myRadius     = cbrtf(myPos.w)    * scaleFactor;
-        float otherRadius  = cbrtf(otherPos.w) * scaleFactor;
-        float collisionDis = myRadius + otherRadius;
+        float4 otherPrevPos = prevPositions[j];
+        float4 otherVel     = velocities[j];
+        float  otherRadius  = cbrtf(otherPos.w) * scaleFactor;
+        float  sumRadii     = myRadius + otherRadius;
 
-        if (dis < collisionDis) {
-            bool iAmEater = (myPos.w > otherPos.w) || (myPos.w == otherPos.w && tid < j);
-            if (!iAmEater) {
-                isDead = true;
-                break;
+        // Relative Motion in this step, in this particles POV
+        float relPosx  = otherPrevPos.x - myPrevPos.x;
+        float relPosy  = otherPrevPos.y - myPrevPos.y;
+        float relPosz  = otherPrevPos.z - myPrevPos.z;
+        float relVelx  = otherVel.x - myVel.x;
+        float relVely  = otherVel.y - myVel.y;
+        float relVelz  = otherVel.z - myVel.z;
+        float C        = relPosx*relPosx + relPosy*relPosy + relPosz*relPosz - sumRadii*sumRadii;
+        bool  collided = false;
+
+        if (C <= 0.0f) {
+            collided = true;
+        } else {
+            float A = relVelx*relVelx + relVely*relVely + relVelz*relVelz;
+            if (A > 1e-8f) {
+                float B    = 2.0f * (relPosx*relVelx + relPosy*relVely + relPosz*relVelz);
+                float disc = B*B - 4.0f*A*C;
+                if (disc >= 0.0f) {
+                    float t0 = (-B - sqrtf(disc)) / (2.0f * A);
+                    if (t0 >= 0.0f && t0 <= dt) collided = true;
+                }
             }
-            
-            float stolenMass = atomicExch(&positions[j].w, 0.0f);
-            if (stolenMass <= 0.0f) continue;
-            
-            // Mass and Momentum conservation
-            float4 otherVel = velocities[j];
-            float  newMass  = myPos.w + stolenMass;
-            
-            myVel.x = (myPos.w * myVel.x + stolenMass * otherVel.x) / newMass;
-            myVel.y = (myPos.w * myVel.y + stolenMass * otherVel.y) / newMass;
-            myVel.z = (myPos.w * myVel.z + stolenMass * otherVel.z) / newMass;
-            myPos.w = newMass;
-            modified = true;
+        }
+
+        if (collided && otherPos.w > bestEaterMass) {
+            bestEaterMass = otherPos.w;
+            bestEater = j;
         }
     }
 
-    if (modified && !isDead) {
+    if (bestEater != -1) {
+        isEaten[tid] = 1;
+        atomicAdd(&collisionAccum[bestEater].x, myPos.w * myVel.x);
+        atomicAdd(&collisionAccum[bestEater].y, myPos.w * myVel.y);
+        atomicAdd(&collisionAccum[bestEater].z, myPos.w * myVel.z);
+        atomicAdd(&collisionAccum[bestEater].w, myPos.w);
+    }
+}
+
+__global__ void finalizeCollisions(float4* positions, float4* velocities, float4* collisionAccum, int* isEaten, int numParticles) {
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+    if (tid >= numParticles) return;
+
+    if (isEaten[tid]) {
+        positions[tid].w = 0.0f;
+        return;
+    }
+
+    float4 gain = collisionAccum[tid];
+    if (gain.w > 0.0f) {
+        float4 myPos   = positions[tid];
+        float4 myVel   = velocities[tid];
+        float  newMass = myPos.w + gain.w;
+
+        myVel.x = (myPos.w * myVel.x + gain.x) / newMass;
+        myVel.y = (myPos.w * myVel.y + gain.y) / newMass;
+        myVel.z = (myPos.w * myVel.z + gain.z) / newMass;
+        myPos.w = newMass;
+
         positions[tid] = myPos;
         velocities[tid] = myVel;
     }
@@ -144,6 +184,11 @@ __global__ void resolveCollisions(float4* positions, float4* velocities, int num
 void initCuda(unsigned int VBO_pos, unsigned int VBO_vel) {
     cudaGraphicsGLRegisterBuffer(&vbo_pos_resource, VBO_pos, cudaGraphicsMapFlagsNone);
     cudaGraphicsGLRegisterBuffer(&vbo_vel_resource, VBO_vel, cudaGraphicsMapFlagsNone);
+
+    cudaMalloc(&d_prevPositions,   NUM_PARTICLES * sizeof(float4));
+    cudaMalloc(&d_collisionAccum,  NUM_PARTICLES * sizeof(float4));
+    cudaMalloc(&d_isEaten,         NUM_PARTICLES * sizeof(int));
+
     std::cout << "[CUDA] Interop and Memory initialized successfully." << std::endl;
 }
 
@@ -160,11 +205,15 @@ void runPhysicsStep(float dt, int activeParticles) {
     cudaGraphicsResourceGetMappedPointer((void**)&d_velocities, &num_bytes, vbo_vel_resource);
 
     int threadsPerBlock = BLOCK_SIZE;
-    int blocksPerGrid   = (NUM_PARTICLES + threadsPerBlock - 1) / threadsPerBlock;
+    int blocksPerGrid   = (activeParticles + threadsPerBlock - 1) / threadsPerBlock;
 
+    cudaMemcpyAsync(d_prevPositions, d_positions, activeParticles * sizeof(float4), cudaMemcpyDeviceToDevice);
     nBodyGravity<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, activeParticles);
     integrate<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, dt, activeParticles);
-    resolveCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, activeParticles);
+    cudaMemsetAsync(d_collisionAccum, 0, activeParticles * sizeof(float4));
+    cudaMemsetAsync(d_isEaten, 0, activeParticles * sizeof(int));
+    detectCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_prevPositions, d_velocities, d_collisionAccum, d_isEaten, dt, activeParticles);
+    finalizeCollisions<<<blocksPerGrid, threadsPerBlock>>>(d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
 
     // Unlock VBO so OpenGL can draw it
     cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
@@ -178,12 +227,15 @@ void runPhysicsStep(float dt, int activeParticles) {
 int compactParticles(float4* d_positions, float4* d_velocities, int currentNumParticles) {
     thrust::device_ptr<float4> dev_pos(d_positions);
     thrust::device_ptr<float4> dev_vel(d_velocities);
+    thrust::device_ptr<float4> dev_prevPos(d_prevPositions);
+    thrust::device_ptr<float4> dev_colAcc(d_collisionAccum);
+    thrust::device_ptr<int>    dev_dead(d_isEaten);
 
-    auto start_it = thrust::make_zip_iterator(thrust::make_tuple(dev_pos, dev_vel));
+    auto start_it = thrust::make_zip_iterator(thrust::make_tuple(dev_pos, dev_vel, dev_prevPos, dev_colAcc, dev_dead));
     auto end_it   = start_it + currentNumParticles;
 
     auto new_end_it = thrust::partition(thrust::device, start_it, end_it,
-        [] __device__ (const thrust::tuple<float4, float4>& t) {
+        [] __device__ (const thrust::tuple<float4, float4, float4, float4, int>& t) {
             return thrust::get<0>(t).w > 0.0f;
         }
     );
@@ -212,4 +264,8 @@ void runGC(int& activeParticles) {
 void cleanupCuda() {
     cudaGraphicsUnregisterResource(vbo_pos_resource);
     cudaGraphicsUnregisterResource(vbo_vel_resource);
+
+    cudaFree(d_prevPositions);
+    cudaFree(d_collisionAccum);
+    cudaFree(d_isEaten);
 }
