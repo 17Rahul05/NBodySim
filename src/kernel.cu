@@ -33,7 +33,7 @@ __global__ void computeAcceleration(float4* positions, float4* d_accelerations, 
     if (tid < numParticles) myPos = positions[tid];
     
     float3 acceleration = make_float3(0.0f, 0.0f, 0.0f);
-    float softening = 15.0f;    // softening factor prevents forces from exploding to infinity if particles collide
+    float softening = 3.0f;    // softening factor prevents forces from exploding to infinity if particles collide
     float G =         0.5f;     // Gravity constant for simulation
 
     int numTiles = (numParticles + BLOCK_SIZE - 1) / BLOCK_SIZE;
@@ -109,12 +109,22 @@ __global__ void syncVelocity(float4* velocities, float4* d_accelerations, float 
 }
 
 __global__ void detectCollisions(float4* positions, float4* prevPositions, float4* velocities, float4* collisionAccum, int* isEaten, float dt, int numParticles) {
-    int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    if (tid >= numParticles) return;
 
-    float4 myPos     = positions[tid];
-    float4 myPrevPos = prevPositions[tid];
-    float4 myVel     = velocities[tid];
+    __shared__ float4 sharedPos[BLOCK_SIZE];
+    __shared__ float4 sharedPrevPos[BLOCK_SIZE];
+    __shared__ float4 sharedVel[BLOCK_SIZE];
+    __shared__ float  sharedRadii[BLOCK_SIZE];
+
+    int tid = blockIdx.x * blockDim.x + threadIdx.x;
+
+    float4 myPos     = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+    float4 myPrevPos = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+    float4 myVel     = make_float4(0.0f, 0.0f, 0.0f, 0.0f);    
+    if (tid < numParticles) {
+        myPos     = positions[tid];
+        myPrevPos = prevPositions[tid];
+        myVel     = velocities[tid];
+    }
 
     const float scaleFactor = 0.05f;
 
@@ -122,49 +132,71 @@ __global__ void detectCollisions(float4* positions, float4* prevPositions, float
     int   bestEater     = -1;
     float bestEaterMass = -1.0f;
 
-    for (int j = 0; j < numParticles; ++j) {
-        if (j == tid) continue;
-        float4 otherPos = positions[j];
-        
-        bool otherIsBigger = (otherPos.w > myPos.w) || (otherPos.w == myPos.w && j < tid);
-        if (!otherIsBigger) continue;
+    int numTiles = (numParticles + BLOCK_SIZE - 1) / BLOCK_SIZE;
 
-        float4 otherPrevPos = prevPositions[j];
-        float4 otherVel     = velocities[j];
-        float  otherRadius  = cbrtf(otherPos.w) * scaleFactor;
-        float  sumRadii     = myRadius + otherRadius;
-
-        // Relative Motion in this step, in this particles POV
-        float relPosx  = otherPrevPos.x - myPrevPos.x;
-        float relPosy  = otherPrevPos.y - myPrevPos.y;
-        float relPosz  = otherPrevPos.z - myPrevPos.z;
-        float relVelx  = otherVel.x - myVel.x;
-        float relVely  = otherVel.y - myVel.y;
-        float relVelz  = otherVel.z - myVel.z;
-        float C        = relPosx*relPosx + relPosy*relPosy + relPosz*relPosz - sumRadii*sumRadii;
-        bool  collided = false;
-
-        if (C <= 0.0f) {
-            collided = true;
+    for (int tile = 0; tile < numTiles; ++tile) {
+        int tileIndex = tile * BLOCK_SIZE + threadIdx.x;
+        if (tileIndex < numParticles) {
+            float4 pos = positions[tileIndex];
+            sharedPos[threadIdx.x]     = pos;
+            sharedPrevPos[threadIdx.x] = prevPositions[tileIndex];
+            sharedVel[threadIdx.x]     = velocities[tileIndex];
+            sharedRadii[threadIdx.x]   = cbrtf(pos.w) * scaleFactor;
         } else {
-            float A = relVelx*relVelx + relVely*relVely + relVelz*relVelz;
-            if (A > 1e-8f) {
-                float B    = 2.0f * (relPosx*relVelx + relPosy*relVely + relPosz*relVelz);
-                float disc = B*B - 4.0f*A*C;
-                if (disc >= 0.0f) {
-                    float t0 = (-B - sqrtf(disc)) / (2.0f * A);
-                    if (t0 >= 0.0f && t0 <= dt) collided = true;
+            sharedPos[threadIdx.x]     = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+            sharedPrevPos[threadIdx.x] = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+            sharedVel[threadIdx.x]     = make_float4(0.0f, 0.0f, 0.0f, 0.0f);
+            sharedRadii[threadIdx.x]   = 0.0f;
+        }
+        __syncthreads();
+
+        if (tid < numParticles) {
+            #pragma unroll 32
+            for (int j = 0; j < BLOCK_SIZE; ++j) {
+                if (tid == tile * BLOCK_SIZE + j) continue;
+                float4 otherPos = sharedPos[j];
+                bool otherIsBigger = (otherPos.w > myPos.w) || (otherPos.w == myPos.w && tile * BLOCK_SIZE + j < tid);
+                if (!otherIsBigger) continue;
+
+                float4 otherPrevPos = sharedPrevPos[j];
+                float4 otherVel     = sharedVel[j];
+                float  otherRadius  = sharedRadii[j];
+                float  sumRadii     = myRadius + otherRadius;
+
+                // Relative Motion in this step, in this particles POV
+                float relPosx  = otherPrevPos.x - myPrevPos.x;
+                float relPosy  = otherPrevPos.y - myPrevPos.y;
+                float relPosz  = otherPrevPos.z - myPrevPos.z;
+                float relVelx  = otherVel.x - myVel.x;
+                float relVely  = otherVel.y - myVel.y;
+                float relVelz  = otherVel.z - myVel.z;
+                float C        = relPosx*relPosx + relPosy*relPosy + relPosz*relPosz - sumRadii*sumRadii;
+                bool  collided = false;
+
+                if (C <= 0.0f) {
+                    collided = true;
+                } else {
+                    float A = relVelx*relVelx + relVely*relVely + relVelz*relVelz;
+                    if (A > 1e-8f) {
+                        float B    = 2.0f * (relPosx*relVelx + relPosy*relVely + relPosz*relVelz);
+                        float disc = B*B - 4.0f*A*C;
+                        if (disc >= 0.0f) {
+                            float t0 = (-B - sqrtf(disc)) / (2.0f * A);
+                            if (t0 >= 0.0f && t0 <= dt) collided = true;
+                        }
+                    }
+                }
+
+                if (collided && otherPos.w > bestEaterMass) {
+                    bestEaterMass = otherPos.w;
+                    bestEater = tile * BLOCK_SIZE + j;
                 }
             }
         }
-
-        if (collided && otherPos.w > bestEaterMass) {
-            bestEaterMass = otherPos.w;
-            bestEater = j;
-        }
+        __syncthreads();
     }
 
-    if (bestEater != -1) {
+    if (tid < numParticles && bestEater != -1) {
         isEaten[tid] = 1;
         atomicAdd(&collisionAccum[bestEater].x, myPos.w * myVel.x);
         atomicAdd(&collisionAccum[bestEater].y, myPos.w * myVel.y);

@@ -33,7 +33,7 @@ float deltaTime = 0.0f;
 float lastFrameTime = 0.0f;
 int frameCount = 0;
 
-const float FIXED_DT = 0.005f;
+const float FIXED_DT = 0.025f;
 float physicsAccumulator = 0.0f;
 
 // particle count
@@ -183,7 +183,7 @@ int main() {
         float g0, g1;
         boxMuller(g0, g1);
         float y    = g0 * diskScaleHeight;
-        float mass = ((float)rand() / RAND_MAX) * 4.0f + 1.0f;
+        float mass = ((float)rand() / RAND_MAX) * 0.4f + 0.05f;
 
         initialPositions[i * 4 + 0] = x;
         initialPositions[i * 4 + 1] = y;
@@ -193,7 +193,7 @@ int main() {
         disk.push_back({i, r, theta, mass});
     }
 
-    float velocityDispersionFrac = 0.12f; // For Toomre Stability
+    float velocityDispersionFrac = 0.10f; // For Toomre Stability
     float enclosedDiskMass       = 0.0f;
 
     std::vector<int> order(disk.size());
@@ -247,7 +247,9 @@ int main() {
 
     srand(static_cast<unsigned int>(time(nullptr)));
     lastFrameTime = glfwGetTime();
-
+    
+    float fpsLastTime = lastFrameTime;
+    int fpsFrames = 0;
 
     std::cout << "[OpenGL] Entering render loop..." << std::endl;
     while (!glfwWindowShouldClose(window)) {
@@ -260,11 +262,22 @@ int main() {
 
         physicsAccumulator += deltaTime;
         if (physicsAccumulator > 0.1f) physicsAccumulator = 0.1f;
-        while (physicsAccumulator > FIXED_DT) {
+
+        int stepsThisFrame = 0;
+        while (physicsAccumulator > FIXED_DT && stepsThisFrame < 1) {
             runPhysicsStep(FIXED_DT, activeParticles);
             physicsAccumulator -= FIXED_DT;
+            stepsThisFrame++;
         }
         frameCount++;
+        fpsFrames++;
+
+        if (currentFrameTime - fpsLastTime >= 1.0f) {
+            std::string title = "NBodySim - FPS: " + std::to_string(fpsFrames) + " | Particles: " + std::to_string(activeParticles);
+            glfwSetWindowTitle(window, title.c_str());
+            fpsFrames = 0;
+            fpsLastTime += 1.0f;
+        }
 
         if (frameCount % 60 == 0) { // Running GC once a second
             runGC(activeParticles);

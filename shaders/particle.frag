@@ -13,25 +13,25 @@ void main() {
     // --- Supermassive black hole gets its own look, not the speed gradient ---
     // (it has near-zero velocity, so the speed-based palette would render it
     //  as a flat blue disc, not as a black hole)
-    const float BH_MASS_THRESHOLD = 10000.0;
+    const float BH_MASS_THRESHOLD = 30000.0;
     if (v_mass > BH_MASS_THRESHOLD) {
-        vec3 eventHorizon  = vec3(0.0, 0.0, 0.0);
-        vec3 accretionGlow = vec3(1.0, 0.45, 0.12);
+        discard;
+        // vec3 eventHorizon  = vec3(0.0, 0.0, 0.0);
+        // vec3 accretionGlow = vec3(1.0, 0.45, 0.12);
 
-        // thin bright rim near the silhouette edge, pure black everywhere else
-        float rim = smoothstep(0.55, 0.85, d) - smoothstep(0.85, 1.0, d);
-        vec3  color = mix(eventHorizon, accretionGlow, clamp(rim * 2.0, 0.0, 1.0));
+        // // thin bright rim near the silhouette edge, pure black everywhere else
+        // float rim = smoothstep(0.55, 0.85, d) - smoothstep(0.85, 1.0, d);
+        // vec3  color = mix(eventHorizon, accretionGlow, clamp(rim * 2.0, 0.0, 1.0));
 
-        FragColor = vec4(color, 1.0); // fully opaque, occludes what's behind it
-        return;
+        // FragColor = vec4(color, 1.0); // fully opaque, occludes what's behind it
+        // return;
     }
 
     // --- Speed -> color, blackbody-style ramp (cool blue -> white -> hot orange) ---
-    // Orbital speed near the black hole can spike far above the typical outer
-    // velocity, so we compress it on a log scale instead of linear. Linear
-    // mapping made every fast inner particle clip to the same flat color.
+    float minSpeed = 12.0;
     float maxSpeed = 45.0;
-    float t = clamp(log(1.0 + v_speed) / log(1.0 + maxSpeed), 0.0, 1.0);
+    float t = clamp((v_speed - minSpeed) / (maxSpeed - minSpeed), 0.0, 1.0);
+    t = pow(t, 0.35);
 
     vec3 coldColor = vec3(0.20, 0.35, 0.95); // cool indigo-blue
     vec3 midColor  = vec3(0.95, 0.95, 1.00); // white-hot
