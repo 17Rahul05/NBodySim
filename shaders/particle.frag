@@ -48,5 +48,7 @@ void main() {
     float glow  = exp(-d * d * 5.0);
     float alpha = glow;
 
-    FragColor = vec4(color, alpha);
+    // Boost the brightness so it actually enters HDR territory (> 1.0)
+    float intensity = 5.0; 
+    FragColor = vec4(color * intensity, alpha);
 }

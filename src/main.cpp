@@ -28,9 +28,9 @@ struct AppState {
     Camera camera{glm::vec3(0.0f, 150.0f, 250.0f), glm::vec3(0.0f, 1.0f, 0.0f), -90.0f, -26.5f};
     float lastX = 800.0f / 2.0f;
     float lastY = 600.0f / 2.0f;
-    bool firstMouse = true;
     
     float deltaTime = 0.0f;
+    float exposure = 0.319897f;
     
     unsigned int SCR_WIDTH = 800;
     unsigned int SCR_HEIGHT = 600;
@@ -38,6 +38,8 @@ struct AppState {
     unsigned int hdrFBO = 0;
     unsigned int hdrCB = 0;
     unsigned int hdrRBO = 0;
+    
+    bool firstMouse = true;
 };
 
 // Timing
@@ -115,6 +117,11 @@ void processInput(GLFWwindow* window) {
         state->camera.ProcessKeyboard(UP, state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
         state->camera.ProcessKeyboard(DOWN, state->deltaTime);
+
+    if (glfwGetKey(window, GLFW_KEY_LEFT_BRACKET) == GLFW_PRESS)
+        state->exposure = std::max(0.001f, state->exposure * 0.98f);
+    if (glfwGetKey(window, GLFW_KEY_RIGHT_BRACKET) == GLFW_PRESS)
+        state->exposure = std::min(5.0f, state->exposure * 1.02f);
 }
 
 int main() {
@@ -160,8 +167,8 @@ int main() {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_PROGRAM_POINT_SIZE);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE); // Additive blending (light emission)
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Pure black space
 
     unsigned int VAO, VBO_pos, VBO_vel;
     setupParticles(VAO, VBO_pos, VBO_vel, activeParticles);
@@ -172,6 +179,10 @@ int main() {
     setupHDRBuffer(appState.hdrFBO, appState.hdrCB, appState.hdrRBO, appState.SCR_WIDTH, appState.SCR_HEIGHT);
 
     Shader particleShader("shaders/particle.vert", "shaders/particle.frag");
+    Shader screenShader  ("shaders/screen.vert",   "shaders/screen.frag");
+
+    screenShader.use();
+    screenShader.setInt("hdrBuffer", 0);
 
     srand(static_cast<unsigned int>(time(nullptr)));
     lastFrameTime = glfwGetTime();
@@ -211,17 +222,29 @@ int main() {
             runGC(activeParticles);
         }
 
+        glBindFramebuffer(GL_FRAMEBUFFER, appState.hdrFBO);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glEnable(GL_DEPTH_TEST);
 
         particleShader.use();
-
+        glm::mat4 view       = appState.camera.GetViewMatrix();
         glm::mat4 projection = glm::perspective(glm::radians(appState.camera.Zoom), (float)appState.SCR_WIDTH / (float)appState.SCR_HEIGHT, 0.1f, 1000.0f);
-        glm::mat4 view = appState.camera.GetViewMatrix();
         particleShader.setMat4("projection", projection);
         particleShader.setMat4("view", view);
 
         glBindVertexArray(VAO);
         glDrawArrays(GL_POINTS, 0, activeParticles);
+
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glDisable(GL_DEPTH_TEST);
+
+        screenShader.use();
+        screenShader.setFloat("exposure", appState.exposure);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, appState.hdrCB);
+        glBindVertexArray(quadVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

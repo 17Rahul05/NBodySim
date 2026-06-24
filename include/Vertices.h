@@ -1,6 +1,6 @@
 #pragma once
 
-float quadVertices[] = {
+inline float quadVertices[] = {
     // positions   // textures
     -1.0f,  1.0f,  0.0f, 1.0f,
     -1.0f, -1.0f,  0.0f, 0.0f,
