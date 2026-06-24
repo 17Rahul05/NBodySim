@@ -39,6 +39,11 @@ struct AppState {
     unsigned int hdrCB = 0;
     unsigned int hdrRBO = 0;
     
+    unsigned int accumFBO[2] = {0, 0};
+    unsigned int accumCB[2]  = {0, 0};
+    float blendFactor = 0.20f;
+    int pingpong = 0;
+    
     bool firstMouse = true;
 };
 
@@ -66,6 +71,16 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
             glBindRenderbuffer(GL_RENDERBUFFER, state->hdrRBO);
             glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
         }
+        for (unsigned int i = 0; i < 2; i++) {
+            if (state->accumCB[i] != 0) {
+                glBindFramebuffer(GL_FRAMEBUFFER, state->accumFBO[i]);
+                glBindTexture(GL_TEXTURE_2D, state->accumCB[i]);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, NULL);
+                glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+                glClear(GL_COLOR_BUFFER_BIT);
+            }
+        }
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
     }
 }
 
@@ -105,23 +120,22 @@ void processInput(GLFWwindow* window) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        state->camera.ProcessKeyboard(FORWARD, state->deltaTime);
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        state->camera.ProcessKeyboard(BACKWARD, state->deltaTime);
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        state->camera.ProcessKeyboard(LEFT, state->deltaTime);
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        state->camera.ProcessKeyboard(RIGHT, state->deltaTime);
-    if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
-        state->camera.ProcessKeyboard(UP, state->deltaTime);
-    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        state->camera.ProcessKeyboard(DOWN, state->deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) { state->camera.ProcessKeyboard(FORWARD, state->deltaTime); }
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) { state->camera.ProcessKeyboard(BACKWARD, state->deltaTime); }
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) { state->camera.ProcessKeyboard(LEFT, state->deltaTime); }
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) { state->camera.ProcessKeyboard(RIGHT, state->deltaTime); }
+    if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) { state->camera.ProcessKeyboard(UP, state->deltaTime); }
+    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) { state->camera.ProcessKeyboard(DOWN, state->deltaTime); }
 
     if (glfwGetKey(window, GLFW_KEY_LEFT_BRACKET) == GLFW_PRESS)
         state->exposure = std::max(0.001f, state->exposure * 0.98f);
     if (glfwGetKey(window, GLFW_KEY_RIGHT_BRACKET) == GLFW_PRESS)
         state->exposure = std::min(5.0f, state->exposure * 1.02f);
+
+    if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
+        state->blendFactor = std::min(1.0f, state->blendFactor + 0.5f * state->deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
+        state->blendFactor = std::max(0.0f, state->blendFactor - 0.5f * state->deltaTime);
 }
 
 int main() {
@@ -167,8 +181,8 @@ int main() {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_PROGRAM_POINT_SIZE);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE); // Additive blending (light emission)
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Pure black space
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
     unsigned int VAO, VBO_pos, VBO_vel;
     setupParticles(VAO, VBO_pos, VBO_vel, activeParticles);
@@ -176,10 +190,15 @@ int main() {
     unsigned int quadVAO, quadVBO;
     setupQuad(quadVAO, quadVBO);
 
-    setupHDRBuffer(appState.hdrFBO, appState.hdrCB, appState.hdrRBO, appState.SCR_WIDTH, appState.SCR_HEIGHT);
+    setupHDRBuffer(appState.hdrFBO, appState.hdrCB, appState.hdrRBO, appState.accumFBO, appState.accumCB, appState.SCR_WIDTH, appState.SCR_HEIGHT);
 
-    Shader particleShader("shaders/particle.vert", "shaders/particle.frag");
-    Shader screenShader  ("shaders/screen.vert",   "shaders/screen.frag");
+    Shader particleShader   ("shaders/particle.vert", "shaders/particle.frag");
+    Shader screenShader     ("shaders/screen.vert",   "shaders/screen.frag");
+    Shader motionblurShader ("shaders/screen.vert",   "shaders/motionblur.frag");
+
+    motionblurShader.use();
+    motionblurShader.setInt("currentFrame", 0);
+    motionblurShader.setInt("historyFrame", 1);
 
     screenShader.use();
     screenShader.setInt("hdrBuffer", 0);
@@ -203,7 +222,7 @@ int main() {
         if (physicsAccumulator > 0.1f) physicsAccumulator = 0.1f;
 
         int stepsThisFrame = 0;
-        while (physicsAccumulator > FIXED_DT && stepsThisFrame < 1) {
+        while (physicsAccumulator > FIXED_DT && stepsThisFrame < 2) {
             runPhysicsStep(FIXED_DT, activeParticles);
             physicsAccumulator -= FIXED_DT;
             stepsThisFrame++;
@@ -222,11 +241,14 @@ int main() {
             runGC(activeParticles);
         }
 
+        // Render particles into HDRBuffer
         glBindFramebuffer(GL_FRAMEBUFFER, appState.hdrFBO);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
+        glEnable(GL_BLEND);
 
         particleShader.use();
+        particleShader.setFloat("timeRemainder", physicsAccumulator);
         glm::mat4 view       = appState.camera.GetViewMatrix();
         glm::mat4 projection = glm::perspective(glm::radians(appState.camera.Zoom), (float)appState.SCR_WIDTH / (float)appState.SCR_HEIGHT, 0.1f, 1000.0f);
         particleShader.setMat4("projection", projection);
@@ -235,17 +257,38 @@ int main() {
         glBindVertexArray(VAO);
         glDrawArrays(GL_POINTS, 0, activeParticles);
 
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // Temporal Accumulation
         glDisable(GL_DEPTH_TEST);
+        glDisable(GL_BLEND);
+        glBindFramebuffer(GL_FRAMEBUFFER, appState.accumFBO[appState.pingpong]);
+
+        static glm::mat4 lastView = appState.camera.GetViewMatrix();
+        glm::mat4 currentView = appState.camera.GetViewMatrix();
+        float dynamicBlend = (currentView != lastView) ? 1.0f : appState.blendFactor;
+        lastView = currentView;
+
+        motionblurShader.use();
+        motionblurShader.setFloat("blendFactor", dynamicBlend);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, appState.hdrCB); // Current Frame
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, appState.accumCB[1 - appState.pingpong]); // History Frame
+
+        glBindVertexArray(quadVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        // Render result to Screen
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glClear(GL_COLOR_BUFFER_BIT);
 
         screenShader.use();
         screenShader.setFloat("exposure", appState.exposure);
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, appState.hdrCB);
+        glBindTexture(GL_TEXTURE_2D, appState.accumCB[appState.pingpong]);
         glBindVertexArray(quadVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
+        appState.pingpong = 1 - appState.pingpong;
         glfwSwapBuffers(window);
         glfwPollEvents();
     }

@@ -4,6 +4,7 @@ layout (location = 1) in vec4 particleVelocity;
 
 uniform mat4 view;
 uniform mat4 projection;
+uniform float timeRemainder;
 
 out float v_mass;
 out float v_speed;
@@ -13,7 +14,9 @@ void main() {
 
     v_mass = particleData.w;
     v_speed = length(particleVelocity.xyz);
-    gl_Position = projection * view * actualPosition;
+
+    vec3 visualPosition = particleData.xyz + (particleVelocity.xyz * timeRemainder);
+    gl_Position = projection * view * vec4(visualPosition, 1.0f);
 
     // base size scaled by mass (cubeRoot scaling), boosted so low-mass stars are visible
     float baseSize = (v_mass > 0.0 ? pow(v_mass, 0.3333) * 23.0 : 0.0);

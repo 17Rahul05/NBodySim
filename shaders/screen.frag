@@ -5,7 +5,7 @@ out vec4 FragColor;
 in vec2 TexCoords;
 
 uniform sampler2D hdrBuffer;
-uniform float     exposure;
+uniform float     exposure;     // initially 0.319897
 
 // ACES Filmic Tone Mapping
 vec3 ACESFilm(vec3 x) {

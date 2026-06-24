@@ -1,10 +1,11 @@
 #pragma once
 
 // Core Simulation Constants
-constexpr int NUM_PARTICLES = 40000;
+constexpr int NUM_PARTICLES = 30000;
 constexpr float GRAVITY_CONSTANT = 0.5f;
 constexpr float FIXED_DT = 0.025f;
 constexpr float SOFTENING = 3.0f;
+constexpr float SIMULATION_TIME_FACTOR = 0.5f;
 
 // Galaxy Initial Generation Constants
 constexpr float BLACK_HOLE_MASS = 50000.0f;

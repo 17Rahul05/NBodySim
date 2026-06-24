@@ -135,7 +135,7 @@ void setupQuad (unsigned int& quadVAO, unsigned int& quadVBO) {
     glBindVertexArray(0);
 }
 
-void setupHDRBuffer (unsigned int& FBO, unsigned int& CBT, unsigned int& RBO, int width, int height) {
+void setupHDRBuffer (unsigned int& FBO, unsigned int& CBT, unsigned int& RBO, unsigned int* accumFBO, unsigned int* accumCBT, int width, int height) {
     glGenFramebuffers(1, &FBO);
     glBindFramebuffer(GL_FRAMEBUFFER, FBO);
 
@@ -154,6 +154,20 @@ void setupHDRBuffer (unsigned int& FBO, unsigned int& CBT, unsigned int& RBO, in
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
         std::cout << "HDR FRAMEBUFFER FAILED" << std::endl;
     }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
+    glGenFramebuffers(2, accumFBO);
+    glGenTextures(2, accumCBT);
+    for (unsigned int i = 0; i < 2; ++i) {
+        glBindFramebuffer(GL_FRAMEBUFFER, accumFBO[i]);
+        glBindTexture(GL_TEXTURE_2D, accumCBT[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, accumCBT[i], 0);
+        
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }

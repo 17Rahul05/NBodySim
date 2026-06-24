@@ -28,14 +28,15 @@ void main() {
     }
 
     // --- Speed -> color, blackbody-style ramp (cool blue -> white -> hot orange) ---
-    float minSpeed = 12.0;
-    float maxSpeed = 45.0;
+    float minSpeed = 15.0;
+    float maxSpeed = 35.0;
     float t = clamp((v_speed - minSpeed) / (maxSpeed - minSpeed), 0.0, 1.0);
-    t = pow(t, 0.35);
+    t = pow(t, 0.45);
 
-    vec3 coldColor = vec3(0.20, 0.35, 0.95); // cool indigo-blue
-    vec3 midColor  = vec3(0.95, 0.95, 1.00); // white-hot
-    vec3 hotColor  = vec3(1.00, 0.45, 0.15); // fiery orange
+    vec3 coldColor        = vec3(0.20, 0.35, 0.95); // cool indigo-blue
+    vec3 midColor         = vec3(0.95, 0.95, 1.00); // white-hot
+    vec3 hotColor         = vec3(1.00, 0.45, 0.15); // fiery orange
+    vec3 massiveBodyColor = vec3(0.8,  0.1,  1.0);  // neon purple
 
     vec3 color;
     if (t < 0.5) {
@@ -44,11 +45,11 @@ void main() {
         color = mix(midColor, hotColor, (t - 0.5) * 2.0);
     }
 
-    // Soft gaussian glow instead of a flat-shaded disc/cone falloff
-    float glow  = exp(-d * d * 5.0);
-    float alpha = glow;
+    // mass based coloring
+    float massFactor = clamp((v_mass - 0.5) / 3.0, 0.0, 1.0);
+    color = mix(color, massiveBodyColor, massFactor);
 
-    // Boost the brightness so it actually enters HDR territory (> 1.0)
-    float intensity = 5.0; 
-    FragColor = vec4(color * intensity, alpha);
+    float glow = smoothstep(1.0, 0.2, d);
+    float intensity = 2.5; 
+    FragColor = vec4(color * intensity, glow);
 }
