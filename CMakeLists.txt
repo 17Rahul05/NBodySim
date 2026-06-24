@@ -32,6 +32,7 @@ set(SOURCES
     src/kernel.cu
     src/Shader.cpp
     src/Camera.cpp
+    src/Vertices.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})

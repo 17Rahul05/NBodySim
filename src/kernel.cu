@@ -33,8 +33,6 @@ __global__ void computeAcceleration(float4* positions, float4* d_accelerations, 
     if (tid < numParticles) myPos = positions[tid];
     
     float3 acceleration = make_float3(0.0f, 0.0f, 0.0f);
-    float softening = 3.0f;    // softening factor prevents forces from exploding to infinity if particles collide
-    float G =         0.5f;     // Gravity constant for simulation
 
     int numTiles = (numParticles + BLOCK_SIZE - 1) / BLOCK_SIZE;
 
@@ -55,10 +53,10 @@ __global__ void computeAcceleration(float4* positions, float4* d_accelerations, 
             for (int j = 0; j < BLOCK_SIZE; ++j) {
                 float4 otherPos = sharedPos[j];
                 float3 dir      = make_float3(otherPos.x - myPos.x, otherPos.y - myPos.y, otherPos.z - myPos.z);
-                float  distSq   = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z + softening;
+                float  distSq   = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z + SOFTENING;
                 float  invDist  = rsqrtf(distSq);
                 float  invDist3 = invDist * invDist * invDist;
-                float  accelMag = G * otherPos.w * invDist3;
+                float  accelMag = GRAVITY_CONSTANT * otherPos.w * invDist3;
     
                 acceleration.x += accelMag * dir.x;
                 acceleration.y += accelMag * dir.y;

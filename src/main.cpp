@@ -14,6 +14,8 @@
 #include "kernel.cuh"
 #include "Shader.h"
 #include "Camera.h"
+#include "Vertices.h"
+#include "Constants.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -22,78 +24,97 @@ extern "C" {
 }
 #endif
 
-// Camera
-Camera camera(glm::vec3(0.0f, 150.0f, 250.0f), glm::vec3(0.0f, 1.0f, 0.0f), -90.0f, -26.5f);
-float lastX = 800.0f / 2.0f;
-float lastY = 600.0f / 2.0f;
-bool firstMouse = true;
+struct AppState {
+    Camera camera{glm::vec3(0.0f, 150.0f, 250.0f), glm::vec3(0.0f, 1.0f, 0.0f), -90.0f, -26.5f};
+    float lastX = 800.0f / 2.0f;
+    float lastY = 600.0f / 2.0f;
+    bool firstMouse = true;
+    
+    float deltaTime = 0.0f;
+    
+    unsigned int SCR_WIDTH = 800;
+    unsigned int SCR_HEIGHT = 600;
+    
+    unsigned int hdrFBO = 0;
+    unsigned int hdrCB = 0;
+    unsigned int hdrRBO = 0;
+};
 
 // Timing
-float deltaTime = 0.0f;
 float lastFrameTime = 0.0f;
-int frameCount = 0;
+int   frameCount    = 0;
 
-const float FIXED_DT = 0.025f;
 float physicsAccumulator = 0.0f;
 
 // particle count
 int activeParticles = NUM_PARTICLES;
 
-// Box-Muller Transform
-void boxMuller(float& z0, float& z1) {
-    float u1 = (float)rand() / RAND_MAX;
-    float u2 = (float)rand() / RAND_MAX;
-    if (u1 <= 0) u1 = 1e-7f;
-
-    float mag = std::sqrt(-2.0f * std::log(u1));
-    float ang = 2.0f * glm::pi<float>() * u2;
-    z0 = mag * std::cos(ang);
-    z1 = mag * std::sin(ang);
-}
-
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
+    AppState* state = static_cast<AppState*>(glfwGetWindowUserPointer(window));
+    if (state) {
+        state->SCR_WIDTH = width;
+        state->SCR_HEIGHT = height;
+        
+        if (state->hdrCB != 0) {
+            glBindTexture(GL_TEXTURE_2D, state->hdrCB);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, NULL);
+        }
+        if (state->hdrRBO != 0) {
+            glBindRenderbuffer(GL_RENDERBUFFER, state->hdrRBO);
+            glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
+        }
+    }
 }
 
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn) {
+    AppState* state = static_cast<AppState*>(glfwGetWindowUserPointer(window));
+    if (!state) return;
+
     float xpos = static_cast<float>(xposIn);
     float ypos = static_cast<float>(yposIn);
 
-    if (firstMouse) {
-        lastX = xpos;
-        lastY = ypos;
-        firstMouse = false;
+    if (state->firstMouse) {
+        state->lastX = xpos;
+        state->lastY = ypos;
+        state->firstMouse = false;
     }
 
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos;
+    float xoffset = xpos - state->lastX;
+    float yoffset = state->lastY - ypos;
 
-    lastX = xpos;
-    lastY = ypos;
+    state->lastX = xpos;
+    state->lastY = ypos;
 
-    camera.ProcessMouseMovement(xoffset, yoffset);
+    state->camera.ProcessMouseMovement(xoffset, yoffset);
 }
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
-    camera.ProcessMouseScroll(static_cast<float>(yoffset));
+    AppState* state = static_cast<AppState*>(glfwGetWindowUserPointer(window));
+    if (state) {
+        state->camera.ProcessMouseScroll(static_cast<float>(yoffset));
+    }
 }
 
 void processInput(GLFWwindow* window) {
+    AppState* state = static_cast<AppState*>(glfwGetWindowUserPointer(window));
+    if (!state) return;
+
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        camera.ProcessKeyboard(FORWARD, deltaTime);
+        state->camera.ProcessKeyboard(FORWARD, state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        camera.ProcessKeyboard(BACKWARD, deltaTime);
+        state->camera.ProcessKeyboard(BACKWARD, state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        camera.ProcessKeyboard(LEFT, deltaTime);
+        state->camera.ProcessKeyboard(LEFT, state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        camera.ProcessKeyboard(RIGHT, deltaTime);
+        state->camera.ProcessKeyboard(RIGHT, state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
-        camera.ProcessKeyboard(UP, deltaTime);
+        state->camera.ProcessKeyboard(UP, state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        camera.ProcessKeyboard(DOWN, deltaTime);
+        state->camera.ProcessKeyboard(DOWN, state->deltaTime);
 }
 
 int main() {
@@ -117,6 +138,10 @@ int main() {
     }
 
     glfwMakeContextCurrent(window);
+
+    AppState appState;
+    glfwSetWindowUserPointer(window, &appState);
+
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
     glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetScrollCallback(window, scroll_callback);
@@ -138,110 +163,13 @@ int main() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
 
-    // Initial random positions
-    size_t bufferSize = NUM_PARTICLES * sizeof(float) * 4;
-    float* initialPositions = new float[NUM_PARTICLES * 4];
-    float* initialVelocities = new float[NUM_PARTICLES * 4];
-
-    float G               = 0.5f;     // Must match in kernel.cu
-    float blackHoleMass   = 50000.0f;
-    float diskInnerRadius = 15.0f;
-    float diskOuterRadius = 150.0f;
-    float diskScaleHeight = 4.0f;
-
-    initialPositions[0] = 0.0f;
-    initialPositions[1] = 0.0f;
-    initialPositions[2] = 0.0f;
-    initialPositions[3] = blackHoleMass;
-    initialVelocities[0] = 0.0f;
-    initialVelocities[1] = 0.0f;
-    initialVelocities[2] = 0.0f;
-    initialVelocities[3] = 0.0f;
-
-    struct diskParticle {
-        int index;
-        float r;
-        float theta;
-        float mass;
-    };
-
-    std::vector<diskParticle> disk;
-    disk.reserve(activeParticles - 1);
-
-    for (int i = 1; i < NUM_PARTICLES; i++) {
-        // Positions in polar coords
-        float theta  = ((float)rand() / RAND_MAX) * 2.0f * glm::pi<float>();
-        float u      = (float)rand()  / RAND_MAX;
-        float rMinSq = diskInnerRadius * diskInnerRadius;
-        float rMaxSq = diskOuterRadius * diskOuterRadius;
-        float r      = std::sqrt(rMinSq + u * (rMaxSq - rMinSq));
-
-        float x = r * std::cos(theta);
-        float z = r * std::sin(theta);
-
-        // Height via Box-Muller: a soft Gaussian thickness transform
-        float g0, g1;
-        boxMuller(g0, g1);
-        float y    = g0 * diskScaleHeight;
-        float mass = ((float)rand() / RAND_MAX) * 0.4f + 0.05f;
-
-        initialPositions[i * 4 + 0] = x;
-        initialPositions[i * 4 + 1] = y;
-        initialPositions[i * 4 + 2] = z;
-        initialPositions[i * 4 + 3] = mass;
-        initialVelocities[i * 4 + 1] =  g1 * (diskScaleHeight * 0.05f);
-        disk.push_back({i, r, theta, mass});
-    }
-
-    float velocityDispersionFrac = 0.10f; // For Toomre Stability
-    float enclosedDiskMass       = 0.0f;
-
-    std::vector<int> order(disk.size());
-    for (size_t k = 0; k < order.size(); ++k) order[k] = (int)k;
-    std::sort(order.begin(), order.end(), [&disk](int a, int b) {
-        return disk[a].r < disk[b].r;
-    });
-
-    for (int k : order) {
-        const diskParticle& d = disk[k];
-        float enclosedMass = blackHoleMass + enclosedDiskMass;
-        enclosedDiskMass += d.mass;
-
-        float vCirc = std::sqrtf((G * enclosedMass) / d.r);
-
-        float rg0, rg1;
-        boxMuller(rg0, rg1);
-        float vRadial     = rg0 * vCirc * velocityDispersionFrac;
-        float vTangential = rg1 * vCirc * velocityDispersionFrac * 0.5f + vCirc;
-
-        float vx = vRadial * std::cos(d.theta) - vTangential * std::sin(d.theta);
-        float vz = vRadial * std::sin(d.theta) + vTangential * std::cos(d.theta);
-
-        initialVelocities[d.index * 4 + 0] = vx;
-        initialVelocities[d.index * 4 + 2] = vz;
-        initialVelocities[d.index * 4 + 3] = 0.0f;
-    }
-
     unsigned int VAO, VBO_pos, VBO_vel;
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO_pos);
-    glGenBuffers(1, &VBO_vel);
+    setupParticles(VAO, VBO_pos, VBO_vel, activeParticles);
 
-    glBindVertexArray(VAO);
+    unsigned int quadVAO, quadVBO;
+    setupQuad(quadVAO, quadVBO);
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_pos);
-    glBufferData(GL_ARRAY_BUFFER, bufferSize, initialPositions, GL_DYNAMIC_DRAW);
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_vel);
-    glBufferData(GL_ARRAY_BUFFER, bufferSize, initialVelocities, GL_DYNAMIC_DRAW);
-    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(1);
-
-    initCuda(VBO_pos, VBO_vel);
-    delete[] initialPositions;
-    delete[] initialVelocities;
+    setupHDRBuffer(appState.hdrFBO, appState.hdrCB, appState.hdrRBO, appState.SCR_WIDTH, appState.SCR_HEIGHT);
 
     Shader particleShader("shaders/particle.vert", "shaders/particle.frag");
 
@@ -255,12 +183,12 @@ int main() {
     while (!glfwWindowShouldClose(window)) {
 
         float currentFrameTime = glfwGetTime();
-        deltaTime              = currentFrameTime - lastFrameTime;
+        appState.deltaTime     = currentFrameTime - lastFrameTime;
         lastFrameTime          = currentFrameTime;
         
         processInput(window);
 
-        physicsAccumulator += deltaTime;
+        physicsAccumulator += appState.deltaTime;
         if (physicsAccumulator > 0.1f) physicsAccumulator = 0.1f;
 
         int stepsThisFrame = 0;
@@ -287,8 +215,8 @@ int main() {
 
         particleShader.use();
 
-        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), 800.0f / 600.0f, 0.1f, 1000.0f);
-        glm::mat4 view = camera.GetViewMatrix();
+        glm::mat4 projection = glm::perspective(glm::radians(appState.camera.Zoom), (float)appState.SCR_WIDTH / (float)appState.SCR_HEIGHT, 0.1f, 1000.0f);
+        glm::mat4 view = appState.camera.GetViewMatrix();
         particleShader.setMat4("projection", projection);
         particleShader.setMat4("view", view);
 

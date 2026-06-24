@@ -13,7 +13,7 @@
 #include <cuda_gl_interop.h>
 
 // CONSTANTS
-constexpr int NUM_PARTICLES = 40000;
+#include "Constants.h"
 
 // Setup Functions
 void initCuda(unsigned int VBO_pos, unsigned int VBO_vel);
