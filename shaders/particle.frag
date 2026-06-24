@@ -10,9 +10,7 @@ void main() {
     float d = length(circCoord);
     if (d > 1.0) discard;
 
-    // --- Supermassive black hole gets its own look, not the speed gradient ---
-    // (it has near-zero velocity, so the speed-based palette would render it
-    //  as a flat blue disc, not as a black hole)
+    // --- Supermassive black hole gets its own look ---
     const float BH_MASS_THRESHOLD = 30000.0;
     if (v_mass > BH_MASS_THRESHOLD) {
         discard;

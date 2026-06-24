@@ -171,3 +171,48 @@ void setupHDRBuffer (unsigned int& FBO, unsigned int& CBT, unsigned int& RBO, un
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
+
+void setupBloomBuffers (unsigned int& bloomFBO, unsigned int& bloomCBT, unsigned int* mipFBO, unsigned int* mipCB, glm::vec2* mipSizes, int width, int height) {
+    glGenFramebuffers(1, &bloomFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, bloomFBO);
+    glGenTextures(1, &bloomCBT);
+    glBindTexture(GL_TEXTURE_2D, bloomCBT);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, bloomCBT, 0);
+
+    // Generate Mip Chain (Dual Kawase)
+    glm::vec2 currSize((float)width, (float)height);
+    for (unsigned int i = 0; i < 5; ++i) {
+        currSize /= 2.0f;   // half resolution
+        mipSizes[i] = currSize;
+
+        glGenFramebuffers(1, &mipFBO[i]);
+        glBindFramebuffer(GL_FRAMEBUFFER, mipFBO[i]);
+        glGenTextures(1, &mipCB[i]);
+        glBindTexture(GL_TEXTURE_2D, mipCB[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, (int)currSize.x, (int)currSize.y, 0, GL_RGBA, GL_FLOAT, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, mipCB[i], 0);
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void setupLuminBuffers(unsigned int &luminFBO, unsigned int &luminCB) {
+    glGenFramebuffers(1, &luminFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, luminFBO);
+    glGenTextures(1, &luminCB);
+    glBindTexture(GL_TEXTURE_2D, luminCB);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, 256, 256, 0, GL_RGBA, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, luminCB, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}

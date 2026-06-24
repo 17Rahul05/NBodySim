@@ -30,20 +30,32 @@ struct AppState {
     float lastY = 600.0f / 2.0f;
     
     float deltaTime = 0.0f;
-    float exposure = 0.319897f;
+    float exposure = 0.0f;
     
     unsigned int SCR_WIDTH = 800;
     unsigned int SCR_HEIGHT = 600;
     
     unsigned int hdrFBO = 0;
-    unsigned int hdrCB = 0;
+    unsigned int hdrCB  = 0;
     unsigned int hdrRBO = 0;
     
     unsigned int accumFBO[2] = {0, 0};
     unsigned int accumCB[2]  = {0, 0};
     float blendFactor = 0.20f;
     int pingpong = 0;
+
+    unsigned int bloomFBO  = 0;
+    unsigned int bloomCB   = 0;
+    const int    bloomMips = 5;
+    unsigned int mipFBO[5] = {0};
+    unsigned int mipCB[5]  = {0};
+    glm::vec2    mipSizes[5];
+
+    unsigned int luminanceFBO = 0;
+    unsigned int luminanceCB  = 0;
     
+    bool enablebloom = true;
+    bool bloomchanged = false;
     bool firstMouse = true;
 };
 
@@ -80,6 +92,22 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
                 glClear(GL_COLOR_BUFFER_BIT);
             }
         }
+        
+        if (state->bloomCB != 0) {
+            glBindTexture(GL_TEXTURE_2D, state->bloomCB);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, NULL);
+        }
+        
+        glm::vec2 currSize((float)width, (float)height);
+        for (int i = 0; i < state->bloomMips; i++) {
+            if (state->mipCB[i] != 0) {
+                currSize /= 2.0f;
+                state->mipSizes[i] = currSize;
+                glBindTexture(GL_TEXTURE_2D, state->mipCB[i]);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, (int)currSize.x, (int)currSize.y, 0, GL_RGBA, GL_FLOAT, NULL);
+            }
+        }
+
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
     }
 }
@@ -127,15 +155,22 @@ void processInput(GLFWwindow* window) {
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) { state->camera.ProcessKeyboard(UP, state->deltaTime); }
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) { state->camera.ProcessKeyboard(DOWN, state->deltaTime); }
 
-    if (glfwGetKey(window, GLFW_KEY_LEFT_BRACKET) == GLFW_PRESS)
-        state->exposure = std::max(0.001f, state->exposure * 0.98f);
-    if (glfwGetKey(window, GLFW_KEY_RIGHT_BRACKET) == GLFW_PRESS)
-        state->exposure = std::min(5.0f, state->exposure * 1.02f);
+    // if (glfwGetKey(window, GLFW_KEY_LEFT_BRACKET) == GLFW_PRESS)
+    //     state->exposure = std::max(0.001f, state->exposure * 0.98f);
+    // if (glfwGetKey(window, GLFW_KEY_RIGHT_BRACKET) == GLFW_PRESS)
+    //     state->exposure = std::min(5.0f, state->exposure * 1.02f);
 
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
         state->blendFactor = std::min(1.0f, state->blendFactor + 0.5f * state->deltaTime);
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
         state->blendFactor = std::max(0.0f, state->blendFactor - 0.5f * state->deltaTime);
+    
+    if (glfwGetKey(window, GLFW_KEY_B) == GLFW_PRESS) {
+        if (!state->bloomchanged) {
+            state->enablebloom = !state->enablebloom;
+            state->bloomchanged = true;
+        }
+    } else state->bloomchanged = false;
 }
 
 int main() {
@@ -191,10 +226,16 @@ int main() {
     setupQuad(quadVAO, quadVBO);
 
     setupHDRBuffer(appState.hdrFBO, appState.hdrCB, appState.hdrRBO, appState.accumFBO, appState.accumCB, appState.SCR_WIDTH, appState.SCR_HEIGHT);
+    setupBloomBuffers(appState.bloomFBO, appState.bloomCB, appState.mipFBO, appState.mipCB, appState.mipSizes, appState.SCR_WIDTH, appState.SCR_HEIGHT);
+    setupLuminBuffers(appState.luminanceFBO, appState.luminanceCB);
 
     Shader particleShader   ("shaders/particle.vert", "shaders/particle.frag");
     Shader screenShader     ("shaders/screen.vert",   "shaders/screen.frag");
     Shader motionblurShader ("shaders/screen.vert",   "shaders/motionblur.frag");
+    Shader bloomExtract     ("shaders/screen.vert",   "shaders/bloomextract.frag");
+    Shader kawaseDownSamp   ("shaders/screen.vert",   "shaders/kawasedown.frag");
+    Shader kawaseUpSamp     ("shaders/screen.vert",   "shaders/kawaseup.frag");
+    Shader lumaExtract      ("shaders/screen.vert",   "shaders/lumaextract.frag");
 
     motionblurShader.use();
     motionblurShader.setInt("currentFrame", 0);
@@ -202,6 +243,7 @@ int main() {
 
     screenShader.use();
     screenShader.setInt("hdrBuffer", 0);
+    screenShader.setInt("bloomBlur", 1);
 
     srand(static_cast<unsigned int>(time(nullptr)));
     lastFrameTime = glfwGetTime();
@@ -241,11 +283,14 @@ int main() {
             runGC(activeParticles);
         }
 
+        // ==================================================
         // Render particles into HDRBuffer
+        // ==================================================
         glBindFramebuffer(GL_FRAMEBUFFER, appState.hdrFBO);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
         particleShader.use();
         particleShader.setFloat("timeRemainder", physicsAccumulator);
@@ -257,7 +302,9 @@ int main() {
         glBindVertexArray(VAO);
         glDrawArrays(GL_POINTS, 0, activeParticles);
 
+        // ==================================================
         // Temporal Accumulation
+        // ==================================================
         glDisable(GL_DEPTH_TEST);
         glDisable(GL_BLEND);
         glBindFramebuffer(GL_FRAMEBUFFER, appState.accumFBO[appState.pingpong]);
@@ -277,14 +324,88 @@ int main() {
         glBindVertexArray(quadVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
+        // ==================================================
+        // Auto-Exposure
+        // ==================================================
+        glBindFramebuffer(GL_FRAMEBUFFER, appState.luminanceFBO);
+        glViewport(0, 0, 256, 256);
+
+        lumaExtract.use();
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, appState.accumCB[appState.pingpong]);
+        glBindVertexArray(quadVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        glBindTexture(GL_TEXTURE_2D, appState.luminanceCB);
+        glGenerateMipmap(GL_TEXTURE_2D);
+
+        float avgPixel[4];
+        glGetTexImage(GL_TEXTURE_2D, 8, GL_RGBA, GL_FLOAT, &avgPixel);
+
+        float dilutedLuma        = avgPixel[0];
+        float litPixelPercentage = avgPixel[3];
+        float avgLuma            = 0.001f;
+        if (litPixelPercentage > 0.001) avgLuma = dilutedLuma / litPixelPercentage;
+
+        float targetExposure = TARGET_LUMINANCE / avgLuma;
+        appState.exposure = glm::mix(appState.exposure, targetExposure, appState.deltaTime * ADAPTATION_SPEED);
+        appState.exposure = glm::clamp(appState.exposure, 0.05f, 10.0f);
+        glViewport(0, 0, appState.SCR_WIDTH, appState.SCR_HEIGHT);
+
+        // ==================================================
+        // Bloom Application
+        // ==================================================
+        glBindFramebuffer(GL_FRAMEBUFFER, appState.bloomFBO);
+        bloomExtract.use();
+        bloomExtract.setFloat("threshold", 1.0f);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, appState.accumCB[appState.pingpong]);
+        glBindVertexArray(quadVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+
+        kawaseDownSamp.use();
+        for (unsigned int i = 0; i < appState.bloomMips; ++i) {
+            glBindFramebuffer(GL_FRAMEBUFFER, appState.mipFBO[i]);
+            glViewport(0, 0, (int)appState.mipSizes[i].x, (int)appState.mipSizes[i].y);
+
+            kawaseDownSamp.setVec2("resolution", i ? appState.mipSizes[i-1] : glm::vec2(appState.SCR_WIDTH, appState.SCR_HEIGHT));
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, i ? appState.mipCB[i-1] : appState.bloomCB);
+            glBindVertexArray(quadVAO);
+            glDrawArrays(GL_TRIANGLES, 0, 6);
+        }
+
+
+        kawaseUpSamp.use();
+        kawaseUpSamp.setFloat("radius", 1.0f);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_ONE, GL_ONE);
+        for (int i = appState.bloomMips - 1; i > 0; --i) {
+            glBindFramebuffer(GL_FRAMEBUFFER, appState.mipFBO[i-1]);
+            glViewport(0, 0, (int)appState.mipSizes[i-1].x, (int)appState.mipSizes[i-1].y);
+
+            kawaseUpSamp.setVec2("resolution", appState.mipSizes[i-1]);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, appState.mipCB[i]);
+            glBindVertexArray(quadVAO);
+            glDrawArrays(GL_TRIANGLES, 0, 6);
+        }
+        glDisable(GL_BLEND);
+        glViewport(0, 0, appState.SCR_WIDTH, appState.SCR_HEIGHT);
+
+        // ==================================================
         // Render result to Screen
+        // ==================================================
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glClear(GL_COLOR_BUFFER_BIT);
 
         screenShader.use();
         screenShader.setFloat("exposure", appState.exposure);
+        screenShader.setBool("enablebloom", appState.enablebloom);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, appState.accumCB[appState.pingpong]);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, appState.mipCB[0]);
         glBindVertexArray(quadVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
 

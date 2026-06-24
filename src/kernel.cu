@@ -1,5 +1,4 @@
 #include "kernel.cuh"
-#include <iostream>
 
 // GC headers
 #include <thrust/device_ptr.h>
@@ -314,8 +313,6 @@ void runGC(int& activeParticles) {
 
     cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
     cudaGraphicsUnmapResources(1, &vbo_vel_resource, 0);
-
-    std::cout << "GC Run -> Active Particles: " << activeParticles << std::endl;
 }
 
 void cleanupCuda() {
