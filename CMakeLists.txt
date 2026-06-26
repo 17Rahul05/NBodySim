@@ -48,6 +48,13 @@ endif()
 # Enable extended lambdas for Thrust device algorithms
 target_compile_options(${PROJECT_NAME} PRIVATE "$<$<COMPILE_LANGUAGE:CUDA>:--extended-lambda>")
 
+# Safe CUDA math flags: FMA is more precise (single rounding), FTZ is safe with SOFTENING >= 3.0
+# NOTE: Do NOT use --use-fast-math — it breaks Velocity Verlet symplecticity (see analysis.md)
+target_compile_options(${PROJECT_NAME} PRIVATE
+    "$<$<COMPILE_LANGUAGE:CUDA>:--fmad=true>"
+    "$<$<COMPILE_LANGUAGE:CUDA>:--ftz=true>"
+)
+
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

@@ -84,7 +84,7 @@ void setupParticles(unsigned int& VAO, unsigned int& VBO_pos, unsigned int& VBO_
         float enclosedMass = BLACK_HOLE_MASS + enclosedDiskMass;
         enclosedDiskMass += d.mass;
 
-        float vCirc = std::sqrtf((GRAVITY_CONSTANT * enclosedMass) / d.r);
+        float vCirc = std::sqrtf((G * enclosedMass) / d.r);
 
         float rg0, rg1;
         boxMuller(rg0, rg1);
