@@ -28,7 +28,6 @@ unsigned long long* d_mortonCodes     = nullptr;
 int*            d_particleIndices     = nullptr;
 float4*         d_sortedPositions     = nullptr;
 float4*         d_sortedVelocities    = nullptr;
-float4*         d_sortedAccelerations = nullptr;
 
 // flat (1D) structure representing internal nodes of the tree
 struct __align__(32) RadixNode {
@@ -139,7 +138,7 @@ __global__ void buildRadixTree(const unsigned long long* __restrict__ mortonCode
     int lmax      = 2;
     while (commonPrefix(node, node + lmax * dir, mortonCodes, numParticles) > minPrefix) lmax *= 2;
 
-    // get exact length of range (binary addition)
+    // get exact length of range
     int l = 0;
     for (int t = lmax / 2; t >= 1; t /= 2) {
         if (commonPrefix(node, node + (l + t) * dir, mortonCodes, numParticles) > minPrefix) {
@@ -148,7 +147,7 @@ __global__ void buildRadixTree(const unsigned long long* __restrict__ mortonCode
     }
     int otherNode = node + l * dir;
 
-    // find split position (using binary search)
+    // find split position
     int nodePrefix = commonPrefix(node, otherNode, mortonCodes, numParticles);
     int s = 0;
     int end = l;
@@ -162,7 +161,6 @@ __global__ void buildRadixTree(const unsigned long long* __restrict__ mortonCode
     }
     int splitNode = node + s * dir + min(dir, 0);
 
-    // child pointers
     int leftChild  = splitNode;
     int rightChild = splitNode + 1;
 
@@ -256,10 +254,10 @@ __global__ void computeAccelerationBH(const float4* __restrict__ positions, floa
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= numParticles) return;
 
-    float4 myPos = positions[tid];
+    float4 myPos = __ldg(&positions[tid]);
     float3 myAcc = make_float3(0.0f, 0.0f, 0.0f);
 
-    int stack[96]; // max depth = 63 (Morton bits) + 32 (index tiebreaker) + 1 = 96
+    int stack[128]; // max depth = 63 (Morton bits) + 32 (index tiebreaker) + 1 = 96 (bumped to 128 for safety)
     int top = 0;
     stack[top++] = 0;
 
@@ -270,7 +268,7 @@ __global__ void computeAccelerationBH(const float4* __restrict__ positions, floa
             // Leaf node
             int leafIdx = -curr - 1;
             if (leafIdx != tid) {
-                float4 otherPos = positions[leafIdx];
+                float4 otherPos = __ldg(&positions[leafIdx]);
                 float3 r        = make_float3(otherPos.x - myPos.x, otherPos.y - myPos.y, otherPos.z - myPos.z);
 
                 float distSqr  = r.x*r.x + r.y*r.y + r.z*r.z + SOFTENING;
@@ -344,8 +342,15 @@ __global__ void syncVelocity(float4* __restrict__ velocities, const float4* __re
     velocities[tid] = myVel;
 }
 
-__global__ void detectCollisionsBH(const float4* __restrict__ positions, const float4* __restrict__ velocities, float4* __restrict__ collisionAccum, int* __restrict__ isEaten,
-                                   const RadixNode* __restrict__ tree, const int numParticles) {
+// Morton-sorted neighbor scan for collision detection.
+// The BH tree is unsuitable for collisions: node boundingRadius >> particle collision radius,
+// so nearly every node is opened, degenerating to O(N^2).
+// Since particles are Morton-sorted (spatially grouped), scanning a fixed window
+// of neighbors is O(N*W) and catches all realistic collisions.
+constexpr int COLLISION_WINDOW = 256;
+
+__global__ void detectCollisionsSorted(const float4* __restrict__ positions, const float4* __restrict__ velocities, float4* __restrict__ collisionAccum, int* __restrict__ isEaten,
+                                       const int numParticles) {
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= numParticles) return;
     if (isEaten[tid]) return;
@@ -355,52 +360,33 @@ __global__ void detectCollisionsBH(const float4* __restrict__ positions, const f
     if (myMass <= 0.0f) return;
     float myRadius = cbrtf(myMass) * SCALE_FACTOR;
 
-    int stack[96]; // max depth = 63 (Morton bits) + 32 (index tiebreaker) + 1 = 96
-    int top = 0;
-    stack[top++] = 0;
+    int start = max(0, tid - COLLISION_WINDOW);
+    int end   = min(numParticles - 1, tid + COLLISION_WINDOW);
 
-    while (top > 0) {
-        int curr = stack[--top];
+    for (int j = start; j <= end; ++j) {
+        if (j == tid) continue;
+        if (isEaten[j]) continue;
 
-        if (curr < 0) {
-            int leafIdx = -curr - 1;
-            if (leafIdx != tid && !isEaten[leafIdx]) {
-                float4 otherPos  = positions[leafIdx];
-                float  otherMass = otherPos.w;
-                if (otherMass > 0.0f) {
-                    float otherRadius = cbrtf(otherMass) * SCALE_FACTOR;
+        float4 otherPos  = __ldg(&positions[j]);
+        float  otherMass = otherPos.w;
+        if (otherMass <= 0.0f) continue;
 
-                    float dx = otherPos.x - myPos.x;
-                    float dy = otherPos.y - myPos.y;
-                    float dz = otherPos.z - myPos.z;
+        float otherRadius = cbrtf(otherMass) * SCALE_FACTOR;
+        float dx = otherPos.x - myPos.x;
+        float dy = otherPos.y - myPos.y;
+        float dz = otherPos.z - myPos.z;
+        float distSqr = dx*dx + dy*dy + dz*dz;
+        float minDist = myRadius + otherRadius;
 
-                    float distSqr = dx*dx + dy*dy + dz*dz;
-                    float minDist = myRadius + otherRadius;
-
-                    if (distSqr < minDist * minDist) {
-                        if (myMass > otherMass || (myMass == otherMass && tid < leafIdx)) {
-                            if (atomicExch(&isEaten[leafIdx], 1) == 0) {
-                                float4 otherVel = velocities[leafIdx];
-                                atomicAdd(&collisionAccum[tid].x, otherVel.x * otherMass);
-                                atomicAdd(&collisionAccum[tid].y, otherVel.y * otherMass);
-                                atomicAdd(&collisionAccum[tid].z, otherVel.z * otherMass);
-                                atomicAdd(&collisionAccum[tid].w, otherMass);
-                            }
-                        }
-                    }
+        if (distSqr < minDist * minDist) {
+            if (myMass > otherMass || (myMass == otherMass && tid < j)) {
+                if (atomicExch(&isEaten[j], 1) == 0) {
+                    float4 otherVel = velocities[j];
+                    atomicAdd(&collisionAccum[tid].x, otherVel.x * otherMass);
+                    atomicAdd(&collisionAccum[tid].y, otherVel.y * otherMass);
+                    atomicAdd(&collisionAccum[tid].z, otherVel.z * otherMass);
+                    atomicAdd(&collisionAccum[tid].w, otherMass);
                 }
-            }
-        }
-        else {
-            RadixNode node = tree[curr];
-            float dx = node.centerOfMass.x - myPos.x;
-            float dy = node.centerOfMass.y - myPos.y;
-            float dz = node.centerOfMass.z - myPos.z;
-            float dist = sqrtf(dx*dx + dy*dy + dz*dz);
-
-            if (dist < (myRadius + node.boundingRadius)) {
-                stack[top++] = node.leftChild;
-                stack[top++] = node.rightChild;
             }
         }
     }
@@ -444,7 +430,6 @@ void initCuda(const unsigned int VBO_pos, const unsigned int VBO_vel) {
     cudaMalloc(&d_particleIndices,     NUM_PARTICLES * sizeof(int));
     cudaMalloc(&d_sortedPositions,     NUM_PARTICLES * sizeof(float4));
     cudaMalloc(&d_sortedVelocities,    NUM_PARTICLES * sizeof(float4));
-    cudaMalloc(&d_sortedAccelerations, NUM_PARTICLES * sizeof(float4));
     cudaMalloc(&d_leafParents,         NUM_PARTICLES * sizeof(int));
     cudaMalloc(&d_nodeFlags,           (NUM_PARTICLES - 1) * sizeof(int));
     cudaMalloc(&d_radixTree,           (NUM_PARTICLES - 1) * sizeof(RadixNode));
@@ -460,7 +445,6 @@ void buildBarnesHut(float4* __restrict__ d_positions, float4* __restrict__ d_vel
 
     thrust::device_ptr<float4> dev_pos(d_positions);
     thrust::device_ptr<float4> dev_vel(d_velocities);
-    thrust::device_ptr<float4> dev_acc(d_accelerations);
 
     // Bounding Box of galaxy
     BoundingBox init_box;
@@ -488,13 +472,12 @@ void buildBarnesHut(float4* __restrict__ d_positions, float4* __restrict__ d_vel
     thrust::device_ptr<int>                dev_vals(d_particleIndices);
     thrust::sort_by_key(thrust::device, dev_keys, dev_keys + numParticles, dev_vals);
 
-    // Reorder physical memory to match spatial layout
+    // Reorder positions and velocities to match spatial layout
+    // (accelerations are NOT gathered — they are overwritten by computeAccelerationBH immediately after)
     thrust::device_ptr<float4> dev_sorted_pos(d_sortedPositions);
     thrust::device_ptr<float4> dev_sorted_vel(d_sortedVelocities);
-    thrust::device_ptr<float4> dev_sorted_acc(d_sortedAccelerations);
     thrust::gather(thrust::device, dev_vals, dev_vals + numParticles, dev_pos, dev_sorted_pos);
     thrust::gather(thrust::device, dev_vals, dev_vals + numParticles, dev_vel, dev_sorted_vel);
-    thrust::gather(thrust::device, dev_vals, dev_vals + numParticles, dev_acc, dev_sorted_acc);
 
     int treeThreads = BLOCK_SIZE;
     int treeBlocks  = (numParticles - 1 + treeThreads - 1) / treeThreads;
@@ -515,7 +498,6 @@ void buildBarnesHut(float4* __restrict__ d_positions, float4* __restrict__ d_vel
 
     cudaMemcpyAsync(d_positions,     d_sortedPositions,     numParticles * sizeof(float4), cudaMemcpyDeviceToDevice);
     cudaMemcpyAsync(d_velocities,    d_sortedVelocities,    numParticles * sizeof(float4), cudaMemcpyDeviceToDevice);
-    cudaMemcpyAsync(d_accelerations, d_sortedAccelerations, numParticles * sizeof(float4), cudaMemcpyDeviceToDevice);
 }
 
 // Bridge Function called every time step
@@ -551,7 +533,7 @@ void runPhysicsStep(const float dt, const int activeParticles) {
 
     cudaMemsetAsync       (d_collisionAccum, 0, activeParticles * sizeof(float4));
     cudaMemsetAsync       (d_isEaten, 0, activeParticles * sizeof(int));
-    detectCollisionsBH    <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, d_radixTree, activeParticles);
+    detectCollisionsSorted <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
     finalizeCollisions    <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
 
     // Unlock VBO so OpenGL can draw it
@@ -609,7 +591,6 @@ void cleanupCuda() {
     cudaFree(d_particleIndices);
     cudaFree(d_sortedPositions);
     cudaFree(d_sortedVelocities);
-    cudaFree(d_sortedAccelerations);
     cudaFree(d_radixTree);
     cudaFree(d_leafParents);
     cudaFree(d_nodeFlags);

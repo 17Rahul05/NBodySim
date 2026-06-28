@@ -22,81 +22,133 @@ void boxMuller(float& z0, float& z1) {
     z1 = mag * std::sin(ang);
 }
 
-void setupParticles(unsigned int& VAO, unsigned int& VBO_pos, unsigned int& VBO_vel, int activeParticles) {
-    size_t bufferSize = NUM_PARTICLES * sizeof(float) * 4;
-    float* initialPositions = new float[NUM_PARTICLES * 4];
-    float* initialVelocities = new float[NUM_PARTICLES * 4];
+struct diskParticle {
+    int index;
+    float r;
+    float theta;
+    float mass;
+};
 
-    initialPositions[0] = 0.0f;
-    initialPositions[1] = 0.0f;
-    initialPositions[2] = 0.0f;
-    initialPositions[3] = BLACK_HOLE_MASS;
-    initialVelocities[0] = 0.0f;
-    initialVelocities[1] = 0.0f;
-    initialVelocities[2] = 0.0f;
-    initialVelocities[3] = 0.0f;
-
-    struct diskParticle {
-        int index;
-        float r;
-        float theta;
-        float mass;
-    };
+void buildDisk(float* pos, float* vel, int startIndex, int count, glm::vec3 center, glm::vec3 velOffset, float centralMass, int type) {
+    if (count <= 0) return;
+    
+    // Central supermassive body
+    pos[startIndex * 4 + 0] = center.x; 
+    pos[startIndex * 4 + 1] = center.y; 
+    pos[startIndex * 4 + 2] = center.z; 
+    pos[startIndex * 4 + 3] = centralMass;
+    vel[startIndex * 4 + 0] = velOffset.x; 
+    vel[startIndex * 4 + 1] = velOffset.y; 
+    vel[startIndex * 4 + 2] = velOffset.z; 
+    vel[startIndex * 4 + 3] = 0.0f;
 
     std::vector<diskParticle> disk;
-    disk.reserve(activeParticles - 1);
-
-    for (int i = 1; i < NUM_PARTICLES; i++) {
-        // Positions in polar coords
-        float theta  = ((float)rand() / RAND_MAX) * 2.0f * glm::pi<float>();
+    disk.reserve(count - 1);
+    for (int i = 1; i < count; i++) {
+        int idx = startIndex + i;
         float u      = (float)rand()  / RAND_MAX;
+        
         float rMinSq = DISK_INNER_RADIUS * DISK_INNER_RADIUS;
         float rMaxSq = DISK_OUTER_RADIUS * DISK_OUTER_RADIUS;
+        
+        if (type == 3) { // Ring Galaxy
+            rMinSq = (DISK_OUTER_RADIUS * 0.75f) * (DISK_OUTER_RADIUS * 0.75f);
+        }
+        
         float r      = std::sqrt(rMinSq + u * (rMaxSq - rMinSq));
+        float g0, g1;
+        boxMuller(g0, g1);
+        float theta = 0.0f;
+
+        if (type == 1) { // Spiral
+            float armTwist = 3.0f;
+            float spiralTheta = armTwist * (r - std::sqrt(rMinSq)) / (std::sqrt(rMaxSq) - std::sqrt(rMinSq));
+            int armIndex = rand() % 2;
+            float scatter = g0 * 0.4f * (r / std::sqrt(rMaxSq));
+            theta = spiralTheta + (armIndex * glm::pi<float>()) + scatter;
+        } else { // Saturn or Ring
+            theta  = ((float)rand() / RAND_MAX) * 2.0f * glm::pi<float>();
+        }
 
         float x = r * std::cos(theta);
         float z = r * std::sin(theta);
+        float y = g0 * DISK_SCALE_HEIGHT;
+        float base_mass = ((float)rand() / RAND_MAX) * 0.4f + 0.05f;
+        float mass = base_mass * (40000.0f / NUM_PARTICLES); // scale mass to maintain stability
 
-        // Height via Box-Muller: a soft Gaussian thickness transform
-        float g0, g1;
-        boxMuller(g0, g1);
-        float y    = g0 * DISK_SCALE_HEIGHT;
-        float mass = ((float)rand() / RAND_MAX) * 0.4f + 0.05f;
-
-        initialPositions[i * 4 + 0] = x;
-        initialPositions[i * 4 + 1] = y;
-        initialPositions[i * 4 + 2] = z;
-        initialPositions[i * 4 + 3] = mass;
-        initialVelocities[i * 4 + 1] =  g1 * (DISK_SCALE_HEIGHT * 0.05f);
-        disk.push_back({i, r, theta, mass});
+        pos[idx * 4 + 0] = center.x + x;
+        pos[idx * 4 + 1] = center.y + y;
+        pos[idx * 4 + 2] = center.z + z;
+        pos[idx * 4 + 3] = mass;
+        vel[idx * 4 + 1] = velOffset.y + g1 * (DISK_SCALE_HEIGHT * 0.05f);
+        disk.push_back({idx, r, theta, mass});
     }
 
-    float enclosedDiskMass       = 0.0f;
-
-    std::vector<int> order(disk.size());
-    for (size_t k = 0; k < order.size(); ++k) order[k] = (int)k;
-    std::sort(order.begin(), order.end(), [&disk](int a, int b) {
-        return disk[a].r < disk[b].r;
-    });
-
-    for (int k : order) {
-        const diskParticle& d = disk[k];
-        float enclosedMass = BLACK_HOLE_MASS + enclosedDiskMass;
+    std::sort(disk.begin(), disk.end(), [](const diskParticle& a, const diskParticle& b) { return a.r < b.r; });
+    float enclosedDiskMass = 0.0f;
+    for (const auto& d : disk) {
+        float enclosedMass = centralMass + enclosedDiskMass;
         enclosedDiskMass += d.mass;
-
         float vCirc = std::sqrtf((G * enclosedMass) / d.r);
-
         float rg0, rg1;
         boxMuller(rg0, rg1);
         float vRadial     = rg0 * vCirc * VELOCITY_DISPERSION_FRAC;
         float vTangential = rg1 * vCirc * VELOCITY_DISPERSION_FRAC * 0.5f + vCirc;
-
         float vx = vRadial * std::cos(d.theta) - vTangential * std::sin(d.theta);
         float vz = vRadial * std::sin(d.theta) + vTangential * std::cos(d.theta);
+        
+        vel[d.index * 4 + 0] = velOffset.x + vx;
+        vel[d.index * 4 + 2] = velOffset.z + vz;
+        vel[d.index * 4 + 3] = 0.0f;
+    }
+}
 
-        initialVelocities[d.index * 4 + 0] = vx;
-        initialVelocities[d.index * 4 + 2] = vz;
-        initialVelocities[d.index * 4 + 3] = 0.0f;
+void buildEllipticalCluster(float* pos, float* vel, int startIndex, int count, glm::vec3 center, glm::vec3 velOffset, float totalMass) {
+    if (count <= 0) return;
+    float massPerParticle = totalMass / count;
+    for (int i = 0; i < count; i++) {
+        int idx = startIndex + i;
+        float g0, g1, g2, g3;
+        boxMuller(g0, g1);
+        boxMuller(g2, g3);
+        
+        // positions in a gaussian sphere
+        float R = DISK_OUTER_RADIUS * 0.4f;
+        pos[idx * 4 + 0] = center.x + g0 * R + (i * 1e-6f);
+        pos[idx * 4 + 1] = center.y + g1 * R + (i * 1e-6f);
+        pos[idx * 4 + 2] = center.z + g2 * R + (i * 1e-6f);
+        pos[idx * 4 + 3] = massPerParticle;
+        
+        // velocity dispersion based on virial theorem loosely
+        float vDisp = std::sqrt(G * totalMass / (DISK_OUTER_RADIUS * 0.5f)) * 0.5f;
+        boxMuller(g0, g1);
+        boxMuller(g2, g3);
+        
+        vel[idx * 4 + 0] = velOffset.x + g0 * vDisp;
+        vel[idx * 4 + 1] = velOffset.y + g1 * vDisp;
+        vel[idx * 4 + 2] = velOffset.z + g2 * vDisp;
+        vel[idx * 4 + 3] = 0.0f;
+    }
+}
+
+void setupParticles(unsigned int& VAO, unsigned int& VBO_pos, unsigned int& VBO_vel, int activeParticles) {
+    size_t bufferSize = activeParticles * sizeof(float) * 4;
+    float* initialPositions = new float[activeParticles * 4];
+    float* initialVelocities = new float[activeParticles * 4];
+
+    // Change this value to switch galaxies! Recompiling will now be lightning fast.
+    // 0: Saturn, 1: Spiral, 2: Colliding, 3: Ring, 4: Elliptical
+    int GALAXY_TYPE = 1;
+
+    if (GALAXY_TYPE == 0 || GALAXY_TYPE == 1 || GALAXY_TYPE == 3) {
+        buildDisk(initialPositions, initialVelocities, 0, activeParticles, glm::vec3(0.0f), glm::vec3(0.0f), BLACK_HOLE_MASS, GALAXY_TYPE);
+    } else if (GALAXY_TYPE == 2) { // Colliding
+        int half = NUM_PARTICLES / 2;
+        // Two smaller galaxies approaching each other slowly
+        buildDisk(initialPositions, initialVelocities, 0, half, glm::vec3(-400.0f, 0.0f, 0.0f), glm::vec3(15.0f, 0.0f, 1.0f), BLACK_HOLE_MASS * 0.5f, 1);
+        buildDisk(initialPositions, initialVelocities, half, activeParticles - half, glm::vec3(400.0f, 0.0f, 0.0f), glm::vec3(-15.0f, 0.0f, -1.0f), BLACK_HOLE_MASS * 0.5f, 1);
+    } else if (GALAXY_TYPE == 4) { // Elliptical
+        buildEllipticalCluster(initialPositions, initialVelocities, 0, activeParticles, glm::vec3(0.0f), glm::vec3(0.0f), BLACK_HOLE_MASS + 40000.0f);
     }
 
     glGenVertexArrays(1, &VAO);

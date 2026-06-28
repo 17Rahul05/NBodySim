@@ -25,16 +25,16 @@ void main() {
         // return;
     }
 
-    // --- Speed -> color, blackbody-style ramp (cool blue -> white -> hot orange) ---
-    float minSpeed = 15.0;
-    float maxSpeed = 35.0;
+    // --- Speed -> color, vibrant galaxy palette ---
+    float minSpeed = 20.0;
+    float maxSpeed = 85.0; // Speeds range from ~22 at outer edge to ~75 at inner edge
     float t = clamp((v_speed - minSpeed) / (maxSpeed - minSpeed), 0.0, 1.0);
-    t = pow(t, 0.45);
+    t = pow(t, 0.6); // slightly tweak the curve
 
-    vec3 coldColor        = vec3(0.20, 0.35, 0.95); // cool indigo-blue
-    vec3 midColor         = vec3(0.95, 0.95, 1.00); // white-hot
-    vec3 hotColor         = vec3(1.00, 0.45, 0.15); // fiery orange
-    vec3 massiveBodyColor = vec3(0.8,  0.1,  1.0);  // neon purple
+    vec3 coldColor        = vec3(0.05, 0.15, 0.85); // deep space blue
+    vec3 midColor         = vec3(0.85, 0.15, 0.65); // vibrant magenta/pink
+    vec3 hotColor         = vec3(1.00, 0.95, 0.50); // bright yellow/white core
+    vec3 massiveBodyColor = vec3(0.1,  0.9,  0.5);  // neon green for massive particles
 
     vec3 color;
     if (t < 0.5) {

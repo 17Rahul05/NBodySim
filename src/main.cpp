@@ -295,7 +295,7 @@ int main() {
         particleShader.use();
         particleShader.setFloat("timeRemainder", physicsAccumulator);
         glm::mat4 view       = appState.camera.GetViewMatrix();
-        glm::mat4 projection = glm::perspective(glm::radians(appState.camera.Zoom), (float)appState.SCR_WIDTH / (float)appState.SCR_HEIGHT, 0.1f, 1000.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(appState.camera.Zoom), (float)appState.SCR_WIDTH / (float)appState.SCR_HEIGHT, 0.1f, 5000.0f);
         particleShader.setMat4("projection", projection);
         particleShader.setMat4("view", view);
 
@@ -309,13 +309,14 @@ int main() {
         glDisable(GL_BLEND);
         glBindFramebuffer(GL_FRAMEBUFFER, appState.accumFBO[appState.pingpong]);
 
-        static glm::mat4 lastView = appState.camera.GetViewMatrix();
-        glm::mat4 currentView = appState.camera.GetViewMatrix();
-        float dynamicBlend = (currentView != lastView) ? 1.0f : appState.blendFactor;
-        lastView = currentView;
+        // static glm::mat4 lastView = appState.camera.GetViewMatrix();
+        // glm::mat4 currentView = appState.camera.GetViewMatrix();
+        // float dynamicBlend = (currentView != lastView) ? 1.0f : appState.blendFactor;
+        // lastView = currentView;
 
         motionblurShader.use();
-        motionblurShader.setFloat("blendFactor", dynamicBlend);
+        // motionblurShader.setFloat("blendFactor", dynamicBlend);
+        motionblurShader.setFloat("blendFactor", appState.blendFactor);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, appState.hdrCB); // Current Frame
         glActiveTexture(GL_TEXTURE1);
