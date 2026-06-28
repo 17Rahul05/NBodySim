@@ -29,10 +29,11 @@ FetchContent_MakeAvailable(glfw)
 set(SOURCES
     src/main.cpp
     src/glad.c
-    src/kernel.cu
+    src/Physics/PhysicsEngine.cu
     src/Shader.cpp
     src/Camera.cpp
-    src/Vertices.cpp
+    src/Renderer.cpp
+    src/ParticleGenerator.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
