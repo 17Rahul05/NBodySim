@@ -9,7 +9,7 @@
 
 ## 🎬 Simulation in Action
 
-*[Note: Drag and drop your .mp4 here. If using YouTube, paste the thumbnail link here]*
+https://github.com/user-attachments/assets/0b3c10c8-01c8-4df3-8ae1-9803dec44432
 
 ---
 
