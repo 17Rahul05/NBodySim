@@ -137,7 +137,7 @@ void runPhysicsStep(const float dt, const int activeParticles) {
 
     cudaMemsetAsync       (d_collisionAccum, 0, activeParticles * sizeof(float4));
     cudaMemsetAsync       (d_isEaten, 0, activeParticles * sizeof(int));
-    detectCollisionsSorted <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
+    detectCollisionsTree  <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, d_radixTree, activeParticles);
     finalizeCollisions    <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_collisionAccum, d_isEaten, activeParticles);
 
     cudaGraphicsUnmapResources(1, &vbo_pos_resource, 0);
