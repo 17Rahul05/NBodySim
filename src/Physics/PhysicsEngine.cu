@@ -31,7 +31,10 @@ RadixNode* d_radixTree   = nullptr;
 int*       d_leafParents = nullptr;
 int*       d_nodeFlags   = nullptr;
 
-void initCuda(const unsigned int VBO_pos, const unsigned int VBO_vel, int maxParticles) {
+float g_softening = 1.5f;
+
+void initCuda(const unsigned int VBO_pos, const unsigned int VBO_vel, int maxParticles, float softening) {
+    g_softening = softening;
     cudaGraphicsGLRegisterBuffer(&vbo_pos_resource, VBO_pos, cudaGraphicsMapFlagsNone);
     cudaGraphicsGLRegisterBuffer(&vbo_vel_resource, VBO_vel, cudaGraphicsMapFlagsNone);
 
@@ -124,7 +127,7 @@ void runPhysicsStep(const float dt, const int activeParticles) {
     if (!g_accelinitial) {
         buildBarnesHut(d_positions, d_velocities, activeParticles);
         computeAccelerationBH <<<blocksPerGrid, threadsPerBlock>>> (
-            d_positions, d_accelerations, d_radixTree, activeParticles
+            d_positions, d_accelerations, d_radixTree, activeParticles, g_softening
         );
         g_accelinitial = true;
     }
@@ -132,7 +135,7 @@ void runPhysicsStep(const float dt, const int activeParticles) {
     halfStepVelocity      <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_velocities, d_accelerations, dt, activeParticles);
     
     buildBarnesHut(d_positions, d_velocities, activeParticles);
-    computeAccelerationBH <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_accelerations, d_radixTree, activeParticles);
+    computeAccelerationBH <<<blocksPerGrid, threadsPerBlock>>> (d_positions, d_accelerations, d_radixTree, activeParticles, g_softening);
     syncVelocity          <<<blocksPerGrid, threadsPerBlock>>> (d_velocities, d_accelerations, dt, activeParticles);
 
     cudaMemsetAsync       (d_collisionAccum, 0, activeParticles * sizeof(float4));

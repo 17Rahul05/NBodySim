@@ -183,7 +183,7 @@ __global__ void calcCenterOfMass(RadixNode* __restrict__ tree, const float4* __r
     }
 }
 
-__global__ void computeAccelerationBH(const float4* __restrict__ positions, float4* __restrict__ accelerations, const RadixNode* __restrict__ tree, const int numParticles) {
+__global__ void computeAccelerationBH(const float4* __restrict__ positions, float4* __restrict__ accelerations, const RadixNode* __restrict__ tree, const int numParticles, const float softening) {
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= numParticles) return;
 
@@ -203,7 +203,7 @@ __global__ void computeAccelerationBH(const float4* __restrict__ positions, floa
                 float4 otherPos = __ldg(&positions[leafIdx]);
                 float3 r        = make_float3(otherPos.x - myPos.x, otherPos.y - myPos.y, otherPos.z - myPos.z);
 
-                float distSqr  = r.x*r.x + r.y*r.y + r.z*r.z + SOFTENING;
+                float distSqr  = r.x*r.x + r.y*r.y + r.z*r.z + softening;
                 float invDist  = rsqrtf(distSqr);
                 float invDist3 = invDist * invDist * invDist;
                 float force    = otherPos.w * invDist3;
@@ -218,7 +218,7 @@ __global__ void computeAccelerationBH(const float4* __restrict__ positions, floa
             if (node.mass <= 0.0f) continue;
             float3 r       = make_float3(node.centerOfMass.x - myPos.x, node.centerOfMass.y - myPos.y, node.centerOfMass.z - myPos.z);
 
-            float distSqr  = r.x*r.x + r.y*r.y + r.z*r.z + SOFTENING;
+            float distSqr  = r.x*r.x + r.y*r.y + r.z*r.z + softening;
             float dist     = sqrtf(distSqr);
 
             if (node.boundingRadius / dist < THETA) {

@@ -36,6 +36,9 @@ struct AppState {
     bool enablebloom = true;
     bool bloomchanged = false;
     bool firstMouse = true;
+    
+    bool isPaused = false;
+    bool pauseKeyPressed = false;
 };
 
 // Timing
@@ -50,6 +53,7 @@ const int NUM_PARTICLES = 100000;
 int activeParticles = NUM_PARTICLES;
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    if (width == 0 || height == 0) return; // Ignore resize when minimized
     glViewport(0, 0, width, height);
     AppState* state = static_cast<AppState*>(glfwGetWindowUserPointer(window));
     if (state) {
@@ -115,6 +119,15 @@ void processInput(GLFWwindow* window) {
             state->bloomchanged = true;
         }
     } else state->bloomchanged = false;
+
+    if (glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS) {
+        if (!state->pauseKeyPressed) {
+            state->isPaused = !state->isPaused;
+            state->pauseKeyPressed = true;
+        }
+    } else {
+        state->pauseKeyPressed = false;
+    }
 }
 
 int main() {
@@ -175,11 +188,15 @@ int main() {
         physicsAccumulator += appState.deltaTime;
         if (physicsAccumulator > 0.1f) physicsAccumulator = 0.1f;
 
-        int stepsThisFrame = 0;
-        while (physicsAccumulator > FIXED_DT && stepsThisFrame < 2) {
-            runPhysicsStep(FIXED_DT, activeParticles);
-            physicsAccumulator -= FIXED_DT;
-            stepsThisFrame++;
+        if (!appState.isPaused) {
+            int stepsThisFrame = 0;
+            while (physicsAccumulator > FIXED_DT && stepsThisFrame < 2) {
+                runPhysicsStep(FIXED_DT, activeParticles);
+                physicsAccumulator -= FIXED_DT;
+                stepsThisFrame++;
+            }
+        } else {
+            physicsAccumulator = 0.0f; // Prevent accumulator from building up while paused
         }
         frameCount++;
         fpsFrames++;
