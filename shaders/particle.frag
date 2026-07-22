@@ -11,7 +11,7 @@ void main() {
     if (d > 1.0) discard;
 
     // --- Supermassive black hole gets its own look ---
-    const float BH_MASS_THRESHOLD = 30000.0;
+    const float BH_MASS_THRESHOLD = 5000.0;
     if (v_mass > BH_MASS_THRESHOLD) {
         discard;
         // vec3 eventHorizon  = vec3(0.0, 0.0, 0.0);

@@ -36,6 +36,7 @@ __device__ inline unsigned long long expandBits(unsigned int v) {
 }
 
 __device__ inline unsigned long long calculateMortonCode(float4 pos, float3 min_bound, float3 max_bound) {
+    if (pos.w <= 0.0f) return 0xFFFFFFFFFFFFFFFFull;
     float range = fmaxf(max_bound.x - min_bound.x, fmaxf(max_bound.y - min_bound.y, max_bound.z - min_bound.z));
     range = fmaxf(range, 1e-7f);
 
@@ -214,6 +215,7 @@ __global__ void computeAccelerationBH(const float4* __restrict__ positions, floa
         }
         else {
             RadixNode node = tree[curr];
+            if (node.mass <= 0.0f) continue;
             float3 r       = make_float3(node.centerOfMass.x - myPos.x, node.centerOfMass.y - myPos.y, node.centerOfMass.z - myPos.z);
 
             float distSqr  = r.x*r.x + r.y*r.y + r.z*r.z + SOFTENING;
